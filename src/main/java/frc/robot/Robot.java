@@ -5,7 +5,6 @@
 package frc.robot;
 
 import frc.robot.Logger;
-import frc.robot.subsystems.Climber.Climber;
 import au.grapplerobotics.CanBridge;
 import edu.wpi.first.cameraserver.CameraServer;
 import edu.wpi.first.cscore.UsbCamera;
@@ -162,7 +161,7 @@ public class Robot extends TimedRobot {
     m_robotContainer.driveSubsystem.resetGyroToPose();
     // m_robotContainer.climber.setClimberOut();
     // m_robotContainer.intake.setIntakeOff();
-    m_robotContainer.shooter.setShooterToWait();
+  
 
     // This makes sure that the autonomous stops running when
     // teleop starts running. If you want the autonomous to

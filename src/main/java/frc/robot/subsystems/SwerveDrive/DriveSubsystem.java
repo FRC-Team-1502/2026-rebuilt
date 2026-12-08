@@ -32,8 +32,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Logger;
-import frc.robot.subsystems.Shooter.Shooter;
-import frc.robot.subsystems.Shooter.ShooterCfg;
+
 import frc.robot.subsystems.Vision.PhotonCameraCfg;
 import frc.robot.subsystems.Vision.PhotonVisionCamera;
 
@@ -288,11 +287,7 @@ public class DriveSubsystem extends SubsystemBase{
     m_atSetPoint = false;
   }
   private double getRotation(double rot){
-    if (toggleAim){
-      //rotation of robot to target
-      var targetPose = Shooter.calculateTargetPosition(this);
-      return getOmega(targetPose);
-    }
+    
     return rot;
   }
 
@@ -409,26 +404,17 @@ public class DriveSubsystem extends SubsystemBase{
     //Pose Info
     m_field.setRobotPose(estimatedPose);
     var robotPose = getEstimatedPose2d();
-    var calculatedTargetPosition = new Pose2d(Shooter.calculateTargetPosition(this), Rotation2d.kZero);
     robotPublisher.set(robotPose);
-    targetPublisher.set(calculatedTargetPosition);
-    var distance = calculatedTargetPosition.getTranslation().getNorm();
-    var aimPosition = (new Translation2d(distance,0)).rotateBy(robotPose.getRotation().plus(Rotation2d.k180deg));
-    var aimField = robotPose.getTranslation().plus(aimPosition);
-    aimPublisher.set(new Pose2d(aimField, Rotation2d.kZero));
+
 
     //SmartDashboard.putData("EstimatedPose", estimatedPose);
     SmartDashboard.putNumber("EstimatedPose X", estimatedPose.getX());
     SmartDashboard.putNumber("EstimatedPose Y", estimatedPose.getY());
     SmartDashboard.putNumber("EstimatedPose Rotation", estimatedPose.getRotation().getDegrees());
-    SmartDashboard.putNumber("Auto Aim Set Angle", Math.toDegrees(getDistanceAngleToPoint(Shooter.calculateTargetPosition(this)).getY()));
-    SmartDashboard.putNumber("Target Position Y",Shooter.calculateTargetPosition(this).getY());
-    SmartDashboard.putNumber("Target Position X",Shooter.calculateTargetPosition(this).getX());
     SmartDashboard.putData("Aim PID", robotAimPIDController);
     SmartDashboard.putNumber("Aim P", robotAimPIDController.getP());
     SmartDashboard.putNumber("Aim I", robotAimPIDController.getI());
     SmartDashboard.putNumber("Aim D", robotAimPIDController.getD());
-    SmartDashboard.putNumber("Target Aim PID", getOmega(Shooter.calculateTargetPosition(this)));
     SmartDashboard.putBoolean("Is Aiming", toggleAim);
     
 
@@ -700,18 +686,6 @@ public class DriveSubsystem extends SubsystemBase{
   }
 
   //Rebuilt stuff
-  public boolean isInTrenchZone(){
-    var pose_x = getEstimatedPose2d().getX();
-    
-    if((pose_x > ShooterCfg.LOW_RED_TRENCHES)  &&
-       (pose_x < ShooterCfg.HIGH_RED_TRENCHES))
-    {
-        return true;
-    }else if((pose_x > ShooterCfg.LOW_BLUE_TRENCHES)&&
-             (pose_x < ShooterCfg.HIGH_BLUE_TRENCHES)){
-        return true;
-    }else{
-        return false;
-    }
-  }
+ 
+  
 }

@@ -16,19 +16,10 @@ import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
-import frc.robot.commands.AlignToTowerRight;
-import frc.robot.commands.AutoShoot;
-import frc.robot.commands.DriverCommands;
-import frc.robot.commands.EVIL;
-import frc.robot.commands.ExtendAndAlignLeft;
-import frc.robot.commands.ExtendAndAlignRight;
 import frc.robot.commands.ResetGyro;
 import frc.robot.commands.StopDriveMotors;
-import frc.robot.commands.TurnToTarget;
-import frc.robot.subsystems.Climber.Climber;
-import frc.robot.subsystems.Intake.Intake;
+import frc.robot.commands.DriverCommands;
 import frc.robot.subsystems.PowerManagement.MockDetector;
-import frc.robot.subsystems.Shooter.Shooter;
 import frc.robot.subsystems.SwerveDrive.DriveSubsystem;
 
 /**
@@ -39,11 +30,11 @@ import frc.robot.subsystems.SwerveDrive.DriveSubsystem;
  */
 public class RobotContainer {
   // The robot's subsystems and commands are defined here...
-  public final Intake intake = new Intake();
+  //public final Intake intake = new Intake();
   public final DriveSubsystem driveSubsystem = new DriveSubsystem();
-  public final Shooter shooter = new Shooter(driveSubsystem, intake);
+  //public final Shooter shooter = new Shooter(driveSubsystem, intake);
   //private final PdpSubsystem pdpSubsystem = new PdpSubsystem();
-  public final Climber climber = new Climber(driveSubsystem);
+  //public final Climber climber = new Climber(driveSubsystem);
 
 
   private final SendableChooser<Command> autoChooser; 
@@ -63,31 +54,11 @@ public class RobotContainer {
 
     //Register named commands. Must register all commands we want Pathplanner to execute.
    
-    /*NamedCommands.registerCommand("climberExtend", new InstantCommand(climber::setClimberOut));
-    NamedCommands.registerCommand("climberRetract", new InstantCommand(climber::setClimberIn));
 
-    NamedCommands.registerCommand("extendIntake", new InstantCommand(intake::setHopperOut));
-    NamedCommands.registerCommand("retractIntake", new InstantCommand(intake::setHopperIn));
-
-    NamedCommands.registerCommand("intakeOff", new InstantCommand(intake::setIntakeOff));
-    NamedCommands.registerCommand("intakeOn", new InstantCommand(intake::setIntakeOn));
-    NamedCommands.registerCommand("intakeReverse", new InstantCommand(intake::setIntakeReverse));*/
-
-    NamedCommands.registerCommand("shoot", new AutoShoot(shooter));
-    NamedCommands.registerCommand("shootOn", new InstantCommand(shooter::setShooterOn));
-    NamedCommands.registerCommand("shootOff", new InstantCommand(shooter::setShooterOff));
+   
     NamedCommands.registerCommand("Stop Drive Motors", new StopDriveMotors(driveSubsystem));
 
-    NamedCommands.registerCommand("alignToClimbRight", new AlignToTowerRight(driveSubsystem));
-    NamedCommands.registerCommand("alignToClimbLeft", new ExtendAndAlignLeft(driveSubsystem, climber));
-    NamedCommands.registerCommand("EVIL", new EVIL(driveSubsystem));
-    
-    NamedCommands.registerCommand("turnToTarget", new TurnToTarget(driveSubsystem));
-
   
-
-    
-
     //Build an Autochooser from SmartDashboard selection.  Default will be Commands.none()
     //e.g new PathPlannerAuto("MiddleAutoAMPFinal");
     //Left Start
@@ -139,13 +110,9 @@ public class RobotContainer {
 
     Driver.Controller.start().onTrue(new ResetGyro(driveSubsystem));
     //Driver.Controller.y().onTrue(new InstantCommand(climber::toggleClimber));
-    Driver.Controller.x().whileTrue(new ExtendAndAlignLeft(driveSubsystem, climber));
-    Driver.Controller.b().whileTrue(new ExtendAndAlignRight(driveSubsystem, climber));
-    Driver.Controller.rightTrigger().onTrue(new InstantCommand(driveSubsystem::setAutoTargetOn)).onFalse(new InstantCommand(driveSubsystem::setAutoTargetOff));
-
+   
     //shooter.setDefaultCommand(new OperatorCommands(shooter));
     //Operator.Controller.leftStick().onTrue(new InstantCommand(shooter::toggleHoodAim));
-    Operator.Controller.start().onTrue(new InstantCommand(shooter::toggleTestMode));
 
     /*Operator.Controller.leftTrigger().whileTrue(new InstantCommand(intake::setIntakeOn)).onFalse(new InstantCommand(intake::setIntakeOff));
     Operator.Controller.leftBumper().whileTrue(new InstantCommand(intake::setIntakeReverse)).onFalse(new InstantCommand(intake::setIntakeOff));;
