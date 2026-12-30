@@ -1,0 +1,62 @@
+name: Deploy FRC Auto Board to GitHub Pages
+
+on: [push, workflow_dispatch]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build site & pathplanner-manifest.json
+        run: |
+          mkdir -p _site
+          cp docs/index.html _site/index.html
+          cp -r src/main/deploy/pathplanner _site/pathplanner
+
+          python3 - << 'EOF'
+          import json, os
+
+          base = "_site/pathplanner"
+          paths_dir = os.path.join(base, "paths")
+          autos_dir = os.path.join(base, "autos")
+
+          paths = sorted(f for f in os.listdir(paths_dir) if f.endswith(".path")) if os.path.isdir(paths_dir) else []
+          autos = sorted(f for f in os.listdir(autos_dir) if f.endswith(".auto")) if os.path.isdir(autos_dir) else []
+          settings = "settings.json" if os.path.isfile(os.path.join(base, "settings.json")) else None
+
+          manifest = {
+              "basePath": "pathplanner",
+              "settings": settings,
+              "paths": paths,
+              "autos": autos,
+          }
+          with open("_site/pathplanner-manifest.json", "w") as out:
+              json.dump(manifest, out, indent=2)
+          print("Wrote manifest:", manifest)
+          EOF
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
