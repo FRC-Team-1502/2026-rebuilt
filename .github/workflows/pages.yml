@@ -2,6 +2,7 @@ name: Deploy FRC Auto Board to GitHub Pages
 
 on: [push, workflow_dispatch]
 
+
 permissions:
   contents: read
   pages: write
