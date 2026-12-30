@@ -1,0 +1,3670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FRC Auto Board v7 — GitHub Pages Ready</title>
+  <style>
+    :root {
+      --bg-base: #090d14;
+      --bg-header: #0d131f;
+      --bg-panel: #101622;
+      --bg-card: #151d2c;
+      --bg-card-active: #172336;
+      --bg-input: #0d131f;
+      --border: #202d42;
+      --border-strong: #2c3e5a;
+      --text-main: #e5ecf6;
+      --text-sub: #cbd5e1;
+      --text-muted: #8b9bb4;
+      --text-dim: #64748b;
+      --accent: #38bdf8;
+      --accent-hover: #7dd3fc;
+      --danger: #fb7185;
+      --danger-bg: rgba(136, 19, 55, 0.92);
+      --success: #34d399;
+      --amber: #fbbf24;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100vh;
+      background: var(--bg-base);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Error boundary banner */
+    #errorBanner {
+      display: none;
+      background: #4c0519;
+      color: #ffe4e6;
+      border-bottom: 2px solid #fb7185;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-family: ui-monospace, monospace;
+      z-index: 100;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    #errorBanner.visible { display: flex; }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #26344b; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #364968; }
+
+    /* Inline SVG icons */
+    .ico {
+      width: 15px;
+      height: 15px;
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .ico-sm { width: 13px; height: 13px; }
+    .ico-lg { width: 18px; height: 18px; }
+
+    /* Buttons */
+    .btn-ghost, .btn-primary, .tool-btn, .speed-btn, .icon-btn {
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+
+    .btn-ghost {
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-sub);
+      background: #172030;
+      border: 1px solid #26344b;
+    }
+    .btn-ghost:hover {
+      background: #1f2b40;
+      border-color: #3a4e6e;
+      color: #f8fafc;
+    }
+
+    .btn-primary {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #0b1120;
+      background: var(--accent);
+      border: 1px solid var(--accent-hover);
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+    .btn-icon { padding: 7px; }
+
+    .icon-btn {
+      padding: 4px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+    }
+    .icon-btn:hover { background: rgba(255,255,255,0.08); color: #f8fafc; }
+    .icon-btn.danger:hover { background: rgba(244,63,94,0.18); color: var(--danger); }
+
+    /* Header */
+    .app-header {
+      height: 52px;
+      flex-shrink: 0;
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 30;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0ea5e9, #1d4ed8);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f1f5f9;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+    }
+    .divider-v {
+      width: 1px;
+      height: 20px;
+      background: #26344b;
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+    #btnToggleSidebar { display: none; }
+
+    /* Workspace */
+    .workspace {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 304px;
+      flex-shrink: 0;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .sidebar-tabs {
+      display: flex;
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 8px 0;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .sidebar-tab {
+      flex: 1;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+    }
+    .sidebar-tab:hover { color: #e2e8f0; }
+    .sidebar-tab.active {
+      color: #7dd3fc;
+      border-bottom-color: var(--accent);
+    }
+    .sidebar-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .section-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    /* Cards */
+    .team-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .team-card {
+      background: #141c2a;
+      border: 1px solid #223046;
+      border-radius: 10px;
+      padding: 10px;
+      cursor: pointer;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+    .team-card:hover { border-color: #324666; }
+    .team-card.active {
+      background: var(--bg-card-active);
+      border-color: rgba(56, 189, 248, 0.65);
+    }
+    .team-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .team-color {
+      width: 24px;
+      height: 24px;
+      border: none;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .team-color::-webkit-color-swatch-wrapper { padding: 0; }
+    .team-color::-webkit-color-swatch {
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 6px;
+    }
+    .inline-input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      color: #f1f5f9;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 4px;
+      outline: none;
+      font-family: inherit;
+    }
+    .inline-input:focus {
+      background: var(--bg-input);
+      border-color: rgba(56, 189, 248, 0.6);
+    }
+    .team-meta {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .inspector {
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .path-card {
+      background: #141c2a;
+      border: 1px solid #233046;
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .field-lbl {
+      display: block;
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+    .num-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid #26344b;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 11px;
+      color: #f1f5f9;
+      outline: none;
+    }
+    .num-input:focus { border-color: var(--accent); }
+
+    .panel-box {
+      background: var(--bg-card);
+      border: 1px solid #233046;
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .panel-box-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .empty-box {
+      font-size: 11px;
+      color: var(--text-dim);
+      background: #141c2a;
+      border: 1px dashed #243248;
+      border-radius: 10px;
+      padding: 12px;
+      line-height: 1.5;
+    }
+
+    /* Field Stage */
+    .stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--bg-base);
+      position: relative;
+      overflow: hidden;
+    }
+    .tooldock {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #0b1019;
+      border-bottom: 1px solid #1c283b;
+      flex-shrink: 0;
+      overflow-x: auto;
+    }
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: #121a28;
+      border: 1px solid #223047;
+      border-radius: 8px;
+      padding: 3px;
+    }
+    .tool-btn {
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid transparent;
+    }
+    .tool-btn:hover { color: #e2e8f0; background: rgba(255,255,255,0.05); }
+    .tool-btn.active {
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+    .chain-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #121a28;
+      border: 1px solid #223047;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11px;
+      color: var(--text-sub);
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .chain-pill input { accent-color: var(--accent); cursor: pointer; }
+    .wp-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(14, 165, 233, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #bae6fd;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+    }
+
+    /* Canvas Wrapper */
+    .canvas-wrap {
+      flex: 1;
+      position: relative;
+      min-height: 200px;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg-base);
+    }
+    #fieldCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Dedicated non-overlapping status strip above the field canvas */
+    .field-hud-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 6px 12px;
+      background: #0a0f18;
+      border-bottom: 1px solid #172234;
+      flex-shrink: 0;
+    }
+    .hud-pill {
+      background: #111927;
+      border: 1px solid #26344b;
+      border-radius: 8px;
+      padding: 4px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .team-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+    #collisionBanner {
+      background: var(--danger-bg);
+      border: 1px solid rgba(251, 113, 133, 0.75);
+      color: #ffe4e6;
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    /* Playback Footer */
+    .playback-bar {
+      height: 68px;
+      flex-shrink: 0;
+      background: var(--bg-header);
+      border-top: 1px solid var(--border);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 30;
+    }
+    .play-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: none;
+      color: #09101d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.35);
+    }
+    .play-btn:hover { background: var(--accent-hover); }
+
+    .timeline-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .timeline-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      gap: 8px;
+    }
+    .scrubber-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 18px;
+    }
+    input[type="range"].scrubber {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #1f2b3f;
+      outline: none;
+      cursor: pointer;
+      margin: 0;
+    }
+    input[type="range"].scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #090d14;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+      cursor: pointer;
+    }
+    input[type="range"].scrubber::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #090d14;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+      cursor: pointer;
+    }
+    #scrubberTicks {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .scrub-tick {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 5px;
+      height: 13px;
+      border-radius: 999px;
+      background: rgba(244, 63, 94, 0.9);
+    }
+    .speed-btn {
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+    .speed-btn:hover { color: #f8fafc; }
+    .speed-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+      font-weight: 700;
+    }
+
+    /* Toasts */
+    #toastContainer {
+      position: fixed;
+      top: 62px;
+      right: 14px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.55);
+      border: 1px solid #2c3f5e;
+      background: #151e30;
+      color: #f1f5f9;
+      transition: opacity 200ms ease, transform 200ms ease;
+    }
+    .toast.success { background: #052e16; border-color: rgba(52, 211, 153, 0.6); color: #d1fae5; }
+    .toast.warn { background: #451a03; border-color: rgba(251, 191, 36, 0.6); color: #fef3c7; }
+    .toast.error { background: #4c0519; border-color: rgba(251, 113, 133, 0.6); color: #ffe4e6; }
+
+    /* Modal */
+    #modalOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      z-index: 70;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      max-width: 430px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+    }
+    .modal-hdr {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .modal-body {
+      padding: 16px;
+      font-size: 12px;
+      color: var(--text-sub);
+      line-height: 1.55;
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+    .modal-ftr {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-header);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+
+    /* v3 Home Team & Path Library styles */
+    .home-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      flex-shrink: 0;
+    }
+    .team-edit-panel {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .text-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid #26344b;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 11px;
+      color: #f1f5f9;
+      outline: none;
+      font-family: inherit;
+    }
+    .text-input:focus { border-color: var(--accent); }
+    .lib-subtabs {
+      display: flex;
+      gap: 4px;
+      background: #0d131f;
+      border: 1px solid #223046;
+      border-radius: 8px;
+      padding: 3px;
+    }
+    .lib-subtab {
+      flex: 1;
+      padding: 5px 6px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .lib-subtab.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+    }
+    .lib-item {
+      background: #141c2a;
+      border: 1px solid #223046;
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+    .lib-item:hover { border-color: #3a5175; background: #192438; }
+    .lib-item.active {
+      background: rgba(14, 165, 233, 0.14);
+      border-color: rgba(56, 189, 248, 0.65);
+    }
+    .lib-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+    .lib-item-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .lib-pill {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 5px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .lib-pill.path { background: rgba(56, 189, 248, 0.15); color: #7dd3fc; }
+    .lib-pill.auto { background: rgba(251, 191, 36, 0.15); color: #fcd34d; }
+    .lib-item-meta {
+      font-size: 10px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tab-badge {
+      font-size: 9px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+      font-weight: 700;
+    }
+    .active-lib-banner {
+      background: rgba(14, 165, 233, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 8px;
+      padding: 7px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+
+    /* v4 Flip Field & Collision Strip */
+    .flip-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #f1f5f9;
+      background: #141f33;
+      border: 1px solid #3b82f6;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+    .flip-btn:hover { background: #1c2c47; }
+    .flip-btn.flipped {
+      border-color: #ef4444;
+      background: #2b141a;
+    }
+    .flip-btn.flipped:hover { background: #3b1922; }
+    .flip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #3b82f6;
+      flex-shrink: 0;
+    }
+    .flip-btn.flipped .flip-dot { background: #ef4444; }
+
+    .playback-bar {
+      height: auto;
+      min-height: 98px;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 14px 10px;
+    }
+    .playback-top-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+    .collision-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      min-height: 26px;
+    }
+    .clear-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.42);
+      white-space: nowrap;
+    }
+    .coll-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      transition: transform 100ms ease, filter 120ms ease, box-shadow 120ms ease;
+    }
+    .coll-chip:hover { filter: brightness(1.18); }
+    .coll-chip.overlap {
+      background: rgba(159, 18, 57, 0.42);
+      border: 1px solid rgba(251, 113, 133, 0.8);
+      color: #ffe4e6;
+    }
+    .coll-chip.near {
+      background: rgba(146, 64, 14, 0.36);
+      border: 1px solid rgba(251, 191, 36, 0.72);
+      color: #fef3c7;
+    }
+    .coll-chip.selected {
+      box-shadow: 0 0 0 2px #f8fafc;
+    }
+    .coll-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .coll-chip.overlap .coll-dot { background: #fb7185; }
+    .coll-chip.near .coll-dot { background: #fbbf24; }
+    #scrubberTicks {
+      pointer-events: none;
+    }
+    .scrub-band {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 8px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    .scrub-band.overlap { background: rgba(244, 63, 94, 0.58); }
+    .scrub-band.near { background: rgba(245, 158, 11, 0.52); }
+    .scrub-pin {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 7px;
+      height: 15px;
+      border-radius: 999px;
+      border: 1px solid #090d14;
+      pointer-events: auto;
+      cursor: pointer;
+      padding: 0;
+    }
+    .scrub-pin.overlap { background: #fb7185; }
+    .scrub-pin.near { background: #fbbf24; }
+
+    /* Responsive mobile drawer */
+    @media (max-width: 900px) {
+      #btnToggleSidebar { display: inline-flex; }
+      .sidebar {
+        position: fixed;
+        top: 52px;
+        bottom: 98px;
+        left: 0;
+        z-index: 45;
+        transform: translateX(-100%);
+        transition: transform 200ms ease;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .hide-sm { display: none; }
+    }
+    @media (max-width: 1120px) {
+      .hide-md { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Error Boundary Banner (never silent blank screen) -->
+  <div id="errorBanner" role="alert">
+    <span id="errorBannerMsg">Runtime error occurred.</span>
+    <button id="btnDismissError" class="btn-ghost btn-sm" type="button">Dismiss</button>
+  </div>
+
+  <!-- Hidden File Inputs -->
+  <input id="inputPathFile" type="file" accept=".path,.auto,.json" multiple class="hidden" />
+  <input id="inputFolderUpload" type="file" webkitdirectory directory multiple class="hidden" />
+  <input id="inputFieldImage" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden" />
+  
+  <!-- Top Header -->
+  <header class="app-header">
+    <div class="brand">
+      <button id="btnToggleSidebar" class="btn-ghost btn-icon" type="button" title="Toggle Teams Sidebar" aria-label="Toggle Teams Sidebar">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+      </button>
+      <div class="brand-mark">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/></svg>
+      </div>
+      <div style="min-width:0;">
+        <div class="brand-title">FRC Auto Board v7</div>
+        <div class="brand-sub mono hide-sm">2026 REBUILT • 16.54m × 8.07m • Blue Origin</div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="btnFlipField" class="flip-btn" type="button" title="Rotate field 180° between Blue-left and Red-left perspective">
+        <span class="flip-dot"></span>
+        <span id="flipFieldLabel">Blue | Red</span>
+      </button>
+      <div class="divider-v hide-sm"></div>
+      <button id="btnUploadFolder" class="btn-primary" type="button" title="Upload an entire PathPlanner folder (paths/, autos/, settings.json)">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><polyline points="9 14 12 11 15 14"/></svg>
+        <span>Upload Folder</span>
+      </button>
+      <button id="btnUploadPath" class="btn-ghost" type="button" title="Upload individual .path, .auto, or custom JSON files">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span class="hide-sm">.path/.auto</span>
+      </button>
+      <button id="btnUploadField" class="btn-ghost" type="button" title="Upload custom field map image">
+        <svg class="ico ico-sm" style="color:#38bdf8" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <span class="hide-md">Field Map</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="workspace">
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-tabs">
+        <button data-tab="teams" class="sidebar-tab active" type="button">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          <span>Teams</span>
+        </button>
+        <button data-tab="library" class="sidebar-tab" type="button">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Library</span>
+          <span id="libCountBadge" class="tab-badge mono hidden">0</span>
+        </button>
+        <button data-tab="settings" class="sidebar-tab" type="button">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          <span>Field</span>
+        </button>
+      </div>
+
+      <!-- Tab: Teams & Paths -->
+      <div id="tabTeams" class="sidebar-body">
+        <div class="section-hdr">
+          <span class="section-label">Alliance Layers</span>
+          <button id="btnAddTeam" class="btn-ghost btn-sm" type="button">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Team
+          </button>
+        </div>
+        <div id="teamList" class="team-list"></div>
+        <div id="activeInspector" class="inspector"></div>
+      </div>
+
+
+      <!-- Tab: Path Library -->
+      <div id="tabLibrary" class="sidebar-body hidden">
+        <div class="section-hdr">
+          <span class="section-label">PathPlanner Library</span>
+          <div style="display:flex;align-items:center;gap:4px;">
+            <button id="btnReloadRepo" class="btn-ghost btn-sm" type="button" title="Re-fetch ./pathplanner-manifest.json from this GitHub Pages site">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Reload Repo
+            </button>
+            <button id="btnLibUploadFolder" class="btn-ghost btn-sm" type="button" title="Select deploy/pathplanner folder">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              Folder
+            </button>
+          </div>
+        </div>
+
+        <div id="libSourceInfo" class="empty-box" style="padding:9px 10px;">
+          Upload your <b>pathplanner</b> folder (or multiple <code>.path</code> / <code>.auto</code> files) to browse and preview routines on your Home Team.
+        </div>
+
+        <div id="activeLibBanner" class="active-lib-banner hidden">
+          <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+            <span style="color:#8b9bb4;">Active:</span>
+            <strong id="activeLibLabel" style="color:#f1f5f9;"></strong>
+          </div>
+          <button id="btnClearLibSelection" class="btn-ghost btn-sm" type="button" style="padding:2px 6px;">Clear</button>
+        </div>
+
+        <input id="libSearch" type="text" class="text-input" placeholder="Search paths or autos..." />
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <div class="lib-subtabs" style="flex:1;">
+            <button data-lib-tab="autos" class="lib-subtab active" type="button">Autos (<span id="cntAutos">0</span>)</button>
+            <button data-lib-tab="paths" class="lib-subtab" type="button">Paths (<span id="cntPaths">0</span>)</button>
+          </div>
+        </div>
+
+        <label class="toggle-row" style="font-size:11px;background:#121a28;border:1px solid #223046;border-radius:8px;padding:6px 9px;" title="When ON, clicking a library path replaces previously selected library paths on your Home Team. Turn OFF to stack/append multiple paths.">
+          <span>Replace active on click</span>
+          <input id="chkLibReplace" type="checkbox" checked />
+        </label>
+
+        <div id="libList" class="team-list"></div>
+      </div>
+
+      <!-- Tab: Field & Display -->
+      <div id="tabSettings" class="sidebar-body hidden">
+        <div class="panel-box">
+          <div class="panel-box-title">
+            <svg class="ico ico-sm" style="color:#38bdf8" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            Robot Footprint (meters)
+          </div>
+          <div class="grid-2">
+            <label>
+              <span class="field-lbl">Length (X)</span>
+              <input id="inputRobotLength" type="number" step="0.05" min="0.3" max="1.6" class="num-input mono" />
+            </label>
+            <label>
+              <span class="field-lbl">Width (Y)</span>
+              <input id="inputRobotWidth" type="number" step="0.05" min="0.3" max="1.6" class="num-input mono" />
+            </label>
+          </div>
+          <label>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:#8b9bb4;margin-bottom:4px;">
+              <span>Collision Margin</span>
+              <span id="valMargin" class="mono" style="color:#e2e8f0;">0.15m</span>
+            </div>
+            <input id="inputCollisionMargin" type="range" min="0" max="0.6" step="0.05" class="scrubber" />
+          </label>
+        </div>
+
+        <div class="panel-box">
+          <div class="panel-box-title">
+            <svg class="ico ico-sm" style="color:#38bdf8" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            Visual Overlays
+          </div>
+          <label class="toggle-row"><span>Show Meter Grid</span><input id="chkGrid" type="checkbox" /></label>
+          <label class="toggle-row"><span>Directional Arrows</span><input id="chkArrows" type="checkbox" /></label>
+          <label class="toggle-row"><span>Team Labels on Field</span><input id="chkLabels" type="checkbox" /></label>
+          <label class="toggle-row"><span>Show Active Waypoints</span><input id="chkWaypoints" type="checkbox" /></label>
+          <label class="toggle-row"><span>Predicted Overlap Hotspots</span><input id="chkHotspots" type="checkbox" /></label>
+        </div>
+
+        <div class="panel-box">
+          <div class="panel-box-title">
+            <svg class="ico ico-sm" style="color:#38bdf8" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>
+            Field Map Background
+          </div>
+          <label>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:#8b9bb4;margin-bottom:4px;">
+              <span>Custom PNG Opacity</span>
+              <span id="valFieldOpacity" class="mono" style="color:#e2e8f0;">75%</span>
+            </div>
+            <input id="inputFieldOpacity" type="range" min="0.1" max="1" step="0.05" class="scrubber" />
+          </label>
+          <div class="grid-2">
+            <label>
+              <span class="field-lbl">Field Len (m)</span>
+              <input id="inputFieldLength" type="number" step="0.01" min="8" max="25" class="num-input mono" />
+            </label>
+            <label>
+              <span class="field-lbl">Field Wid (m)</span>
+              <input id="inputFieldWidth" type="number" step="0.01" min="4" max="15" class="num-input mono" />
+            </label>
+          </div>
+          <button id="btnClearFieldImage" class="btn-ghost hidden" type="button" style="width:100%;">Remove Custom Field Image</button>
+        </div>
+
+        <div class="panel-box">
+          <div class="panel-box-title">Quick Reference</div>
+          <div style="font-size:11px;color:#8b9bb4;line-height:1.65;">
+            <div><span class="mono" style="color:#e2e8f0;">Space</span> — Play / Pause simulation</div>
+            <div><span class="mono" style="color:#e2e8f0;">Ctrl+Z</span> — Undo last edit</div>
+            <div><span class="mono" style="color:#e2e8f0;">Chain End</span> — Connects freehand strokes to last endpoint</div>
+            <div><span class="mono" style="color:#e2e8f0;">Double-Click / Enter</span> — Finish waypoint path</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Field Stage -->
+    <main class="stage">
+      <div class="tooldock">
+        <div class="tool-group">
+          <div class="segmented">
+            <button data-tool="freehand" class="tool-btn active" type="button" title="Freehand sketch a smooth path">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+              <span>Freehand</span>
+            </button>
+            <button data-tool="waypoint" class="tool-btn" type="button" title="Click points to place a smooth cubic path">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="5" r="2.5"/><path d="M7 17C10 10 14 14 17 7"/></svg>
+              <span>Waypoint Path</span>
+            </button>
+          </div>
+
+          <label class="chain-pill" title="Automatically connect new freehand strokes to the previous path's endpoint">
+            <input id="chkChainFreehand" type="checkbox" checked />
+            <span>Chain End</span>
+          </label>
+
+          <button id="btnMirrorActive" class="btn-ghost btn-sm" type="button" title="Mirror/rotate the active team's paths 180° to the opposite alliance side">
+            <svg class="ico ico-sm" style="color:#a78bfa" viewBox="0 0 24 24"><path d="M16 3h5v5"/><path d="M8 21H3v-5"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
+            <span class="hide-sm">Mirror Path</span>
+          </button>
+
+          <button id="btnNewSeparatePath" class="btn-ghost btn-sm" type="button" title="Start the next stroke as a fresh separate path">
+            <svg class="ico ico-sm" style="color:#fbbf24" viewBox="0 0 24 24"><path d="M18.84 12.25l1.72-1.71a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M5.17 11.75l-1.71 1.71a5 5 0 0 0 7.07 7.07l1.71-1.71"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+            <span class="hide-sm">New Path</span>
+          </button>
+
+          <div id="waypointHint" class="wp-hint hidden">
+            <span id="waypointCount" class="mono">0 pts</span>
+            <button id="btnFinishWaypoint" class="btn-primary btn-sm" type="button">Finish</button>
+            <button id="btnCancelWaypoint" class="btn-ghost btn-sm" type="button">Cancel</button>
+          </div>
+        </div>
+
+        <div class="tool-group">
+          <button id="btnUndo" class="btn-ghost btn-sm" type="button" title="Undo (Ctrl+Z)">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+            <span class="hide-sm">Undo</span>
+          </button>
+          <button id="btnClearLayer" class="btn-ghost btn-sm" type="button" title="Clear all paths on active team layer">
+            <svg class="ico ico-sm" style="color:#fb7185" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+            <span class="hide-sm">Clear Layer</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="field-hud-bar">
+        <div id="coordReadout" class="hud-pill mono">
+          <span style="color:#8b9bb4">X <span id="readX" style="color:#7dd3fc;font-weight:700;">0.00</span>m</span>
+          <span style="color:#8b9bb4">Y <span id="readY" style="color:#6ee7b7;font-weight:700;">0.00</span>m</span>
+          <span style="color:#64748b;border-left:1px solid #26344b;padding-left:8px;">REBUILT 2026</span>
+        </div>
+
+        <div id="collisionBanner" class="hidden">
+          <svg class="ico ico-sm" style="color:#fb7185" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span id="collisionBannerText">Proximity warning</span>
+        </div>
+
+        <div id="activeTeamPill" class="hud-pill">
+          <span id="activePillDot" class="team-dot" style="background:#3b82f6"></span>
+          <span style="color:#8b9bb4">Active:</span>
+          <span id="activePillName" style="color:#f1f5f9;font-weight:600;">Team 1502</span>
+        </div>
+      </div>
+
+      <div id="canvasWrap" class="canvas-wrap">
+        <canvas id="fieldCanvas"></canvas>
+      </div>
+    </main>
+  </div>
+
+  <!-- Bottom Playback & Drive-Team Coordination Bar -->
+  <footer class="playback-bar">
+    <div class="playback-top-row">
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+        <button id="btnResetPlayback" class="btn-ghost btn-icon" type="button" title="Reset to 0.00s" aria-label="Reset playback">
+          <svg class="ico" viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+        </button>
+        <button id="btnPlayPause" class="play-btn" type="button" title="Play / Pause (Space)" aria-label="Play or pause">
+          <svg id="iconPlayPause" class="ico ico-lg" style="margin-left:2px;fill:currentColor;stroke:none;" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        </button>
+      </div>
+
+      <div class="timeline-col">
+        <div class="timeline-top mono">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span id="lblCurrentTime" style="color:#7dd3fc;font-weight:700;">0.00s</span>
+            <span style="color:#64748b;">/</span>
+            <span id="lblTotalTime" style="color:#94a3b8;">15.00s</span>
+          </div>
+          <div id="hotspotSummary" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%;color:#94a3b8;"></div>
+        </div>
+        <div class="scrubber-wrap">
+          <input id="timeScrubber" type="range" min="0" max="15" step="0.02" value="0" class="scrubber" />
+          <div id="scrubberTicks"></div>
+        </div>
+      </div>
+
+      <div class="segmented mono" style="flex-shrink:0;">
+        <button data-speed="0.5" class="speed-btn" type="button">0.5x</button>
+        <button data-speed="1" class="speed-btn active" type="button">1x</button>
+        <button data-speed="2" class="speed-btn" type="button">2x</button>
+      </div>
+    </div>
+
+    <!-- Scrollable Collision Point Chips -->
+    <div id="collisionStrip" class="collision-strip"></div>
+  </footer>
+
+  <!-- Toasts -->
+  <div id="toastContainer"></div>
+
+  <!-- Modal -->
+  <div id="modalOverlay" class="hidden">
+    <div class="modal-card">
+      <div class="modal-hdr">
+        <span id="modalTitle">Notice</span>
+        <button id="btnCloseModal" class="icon-btn" type="button" aria-label="Close modal">
+          <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div class="modal-ftr">
+        <button id="btnModalCancel" class="btn-ghost hidden" type="button">Cancel</button>
+        <button id="btnModalOk" class="btn-primary" type="button">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Team Modal (in-page, never prompt()) -->
+  <div id="addTeamModal" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,0.68);z-index:75;display:flex;align-items:center;justify-content:center;padding:16px;">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="addTeamTitle">
+      <div class="modal-hdr">
+        <span id="addTeamTitle">Add Alliance Team</span>
+        <button id="btnCloseAddTeam" class="icon-btn" type="button" aria-label="Close">
+          <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="formAddTeam" class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+        <label>
+          <span class="field-lbl" style="font-size:11px;color:#cbd5e1;">Team Number <span style="color:#fb7185;">*</span></span>
+          <input id="inputNewTeamNum" type="text" inputmode="numeric" placeholder="e.g. 254" class="text-input mono" style="padding:8px 10px;font-size:13px;" autocomplete="off" />
+          <div id="newTeamErr" class="hidden" style="color:#fb7185;font-size:11px;margin-top:4px;">Please enter a valid team number.</div>
+        </label>
+        <label>
+          <span class="field-lbl" style="font-size:11px;color:#cbd5e1;">Team Name (optional)</span>
+          <input id="inputNewTeamName" type="text" placeholder="Defaults to Team #" class="text-input" style="padding:8px 10px;font-size:12px;" autocomplete="off" />
+        </label>
+        <label style="display:flex;align-items:center;justify-content:space-between;background:#141c2a;border:1px solid #233046;border-radius:8px;padding:8px 10px;">
+          <span style="font-size:12px;color:#cbd5e1;">Layer Color</span>
+          <input id="inputNewTeamColor" type="color" class="team-color" style="width:32px;height:26px;" value="#06b6d4" />
+        </label>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+          <button id="btnCancelAddTeam" class="btn-ghost" type="button">Cancel</button>
+          <button id="btnSubmitAddTeam" class="btn-primary" type="submit">Add Team</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  // --- Global Error Boundary (never leave a silent blank screen) ---
+  function showErrorBanner(msg) {
+    try {
+      const b = document.getElementById('errorBanner');
+      const m = document.getElementById('errorBannerMsg');
+      if (b && m) {
+        m.textContent = String(msg || 'Unexpected error');
+        b.classList.add('visible');
+      }
+    } catch (_) {}
+  }
+
+  window.addEventListener('error', (e) => {
+    showErrorBanner('Error: ' + (e && e.message ? e.message : 'Script error'));
+  });
+  window.addEventListener('unhandledrejection', (e) => {
+    const r = e && e.reason ? (e.reason.message || String(e.reason)) : 'Unhandled promise rejection';
+    showErrorBanner('Error: ' + r);
+  });
+
+  // --- Safe Storage Helpers (sandboxed iframes throw SecurityError even on property access) ---
+  const STORAGE_KEY = 'frc_auto_board_v7';
+  function safeGetStorage(key) {
+    try {
+      const store = window.localStorage;
+      if (!store) return null;
+      return store.getItem(key);
+    } catch (_) {
+      return null;
+    }
+  }
+  function safeSetStorage(key, val) {
+    try {
+      const store = window.localStorage;
+      if (!store) return false;
+      store.setItem(key, val);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  // --- Inline SVG Icon Snippets (zero external CDN) ---
+  const ICONS = {
+    eye: '<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+    eyeOff: '<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>',
+    trash: '<svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>',
+    close: '<svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+    play: '<polygon points="6 4 20 12 6 20 6 4"/>',
+    pause: '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>',
+    star: '<svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    edit: '<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+  };
+
+  // --- Constants ---
+  const TEAM_PALETTE = [
+    '#3b82f6', '#06b6d4', '#f59e0b', '#10b981',
+    '#a855f7', '#ec4899', '#f97316', '#84cc16',
+  ];
+
+  // --- State ---
+  let state = {
+    fieldLength: 16.54,
+    fieldWidth: 8.07,
+    robotLength: 0.85,
+    robotWidth: 0.85,
+    collisionMargin: 0.15,
+    fieldImageOpacity: 0.75,
+    showGrid: true,
+    showArrows: true,
+    showLabels: true,
+    showWaypoints: true,
+    showHotspots: true,
+    chainFreehand: true,
+    fieldFlipped: false,
+    activeTeamId: null,
+    homeTeamId: null,
+    libReplaceMode: true,
+    activeLibKey: null,
+    activeLibKind: null,
+    pathLibrary: {
+      folderName: '',
+      source: '',
+      paths: {}, // name -> { name, waypoints, length }
+      autos: {}, // name -> { name, command, pathNames }
+    },
+    teams: [],
+  };
+
+  let fieldBgImage = null;
+  let tool = 'freehand'; // 'freehand' | 'waypoint'
+  let libTab = 'autos'; // 'autos' | 'paths'
+  let libQuery = '';
+  let editingTeamId = null;
+  let breakChainOnce = false;
+  let isPlaying = false;
+  let currentTime = 0;
+  let playbackSpeed = 1;
+  let lastFrameTs = null;
+  let rafId = null;
+
+  let isDrawingFreehand = false;
+  let freehandPts = [];
+  let waypointDraft = [];
+  let hoverField = null;
+
+  const undoStack = [];
+  const MAX_UNDO = 40;
+  let timeHotspots = [];
+  let selectedHotspotIdx = -1;
+  let activeCollisions = [];
+
+  const canvas = document.getElementById('fieldCanvas');
+  const ctx = canvas.getContext('2d');
+  let canvasW = 800;
+  let canvasH = 420;
+  let baseTransform = { ox: 40, oy: 380, ppm: 42, drawW: 695, drawH: 339 };
+
+  // --- Utilities ---
+  function uid(prefix) { return (prefix || 'id') + '_' + Math.random().toString(36).slice(2, 9); }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function hexToRgba(hex, alpha) {
+    let h = String(hex || '#38bdf8').replace('#', '');
+    if (h.length === 3) h = h.split('').map(c => c + c).join('');
+    const num = parseInt(h, 16);
+    if (isNaN(num)) return `rgba(56,189,248,${alpha})`;
+    return `rgba(${(num >> 16) & 255},${(num >> 8) & 255},${num & 255},${alpha})`;
+  }
+  function roundRect(c, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + rr, y);
+    c.arcTo(x + w, y, x + w, y + h, rr);
+    c.arcTo(x + w, y + h, x, y + h, rr);
+    c.arcTo(x, y + h, x, y, rr);
+    c.arcTo(x, y, x + w, y, rr);
+    c.closePath();
+  }
+
+  function pushUndo() {
+    undoStack.push(JSON.stringify({ teams: state.teams, activeTeamId: state.activeTeamId }));
+    if (undoStack.length > MAX_UNDO) undoStack.shift();
+  }
+  function undo() {
+    if (!undoStack.length) { showToast('Nothing to undo', 'info'); return; }
+    const snap = JSON.parse(undoStack.pop());
+    state.teams = snap.teams;
+    state.activeTeamId = snap.activeTeamId;
+    if (!state.teams.find(t => t.id === state.activeTeamId) && state.teams.length) {
+      state.teams[0].number = '1234';
+    state.teams[1].number = '5678';
+    state.teams[2].number = '9012';
+    state.activeTeamId = state.teams[0].id;
+    state.homeTeamId = state.teams[0].id;
+    }
+    waypointDraft = [];
+    breakChainOnce = false;
+    updateWaypointUI();
+    persistState();
+    recomputeHotspots();
+    renderUI();
+    draw();
+    showToast('Undid last action', 'info');
+  }
+
+  function persistState() {
+    safeSetStorage(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function loadPersistedState() {
+    try {
+      const raw = safeGetStorage(STORAGE_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.teams) || parsed.teams.length === 0) return false;
+      const validTeams = parsed.teams
+        .filter(t => t && typeof t.id === 'string' && typeof t.name === 'string')
+        .map(t => ({
+          id: t.id,
+          number: t.number || '',
+          name: t.name,
+          color: typeof t.color === 'string' ? t.color : '#3b82f6',
+          visible: t.visible !== false,
+          robotLength: Number(t.robotLength) > 0 ? Number(t.robotLength) : null,
+          robotWidth: Number(t.robotWidth) > 0 ? Number(t.robotWidth) : null,
+          paths: Array.isArray(t.paths) ? t.paths.filter(p => p && Array.isArray(p.waypoints)) : [],
+        }));
+      if (!validTeams.length) return false;
+      state = {
+        ...state,
+        fieldLength: Number(parsed.fieldLength) || 16.54,
+        fieldWidth: Number(parsed.fieldWidth) || 8.07,
+        robotLength: Number(parsed.robotLength) || 0.85,
+        robotWidth: Number(parsed.robotWidth) || 0.85,
+        collisionMargin: Number.isFinite(Number(parsed.collisionMargin)) ? Number(parsed.collisionMargin) : 0.15,
+        fieldImageOpacity: Number.isFinite(Number(parsed.fieldImageOpacity)) ? Number(parsed.fieldImageOpacity) : 0.75,
+        showGrid: parsed.showGrid !== false,
+        showArrows: parsed.showArrows !== false,
+        showLabels: parsed.showLabels !== false,
+        showWaypoints: parsed.showWaypoints !== false,
+        showHotspots: parsed.showHotspots !== false,
+        chainFreehand: parsed.chainFreehand !== false,
+        fieldFlipped: parsed.fieldFlipped === true,
+        teams: validTeams,
+        activeTeamId: validTeams.find(t => t.id === parsed.activeTeamId) ? parsed.activeTeamId : validTeams[0].id,
+        homeTeamId: validTeams.find(t => t.id === parsed.homeTeamId) ? parsed.homeTeamId : validTeams[0].id,
+        libReplaceMode: parsed.libReplaceMode !== false,
+        activeLibKey: parsed.activeLibKey || null,
+        activeLibKind: parsed.activeLibKind || null,
+        pathLibrary: (parsed.pathLibrary && typeof parsed.pathLibrary === 'object')
+          ? {
+              folderName: parsed.pathLibrary.folderName || '',
+              source: parsed.pathLibrary.source || '',
+              paths: parsed.pathLibrary.paths || {},
+              autos: parsed.pathLibrary.autos || {},
+            }
+          : state.pathLibrary,
+      };
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  // --- Toast & Modal ---
+  function showToast(msg, type, duration) {
+    const container = document.getElementById('toastContainer');
+    if (!container) return;
+    const el = document.createElement('div');
+    el.className = 'toast ' + (type || 'info');
+    el.textContent = msg;
+    container.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateX(12px)';
+      setTimeout(() => el.remove(), 220);
+    }, duration || 3200);
+  }
+
+  function showModal(title, html, opts) {
+    opts = opts || {};
+    const overlay = document.getElementById('modalOverlay');
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalBody').innerHTML = html;
+    const btnOk = document.getElementById('btnModalOk');
+    const btnCancel = document.getElementById('btnModalCancel');
+    btnOk.textContent = opts.okText || 'OK';
+    btnCancel.classList.toggle('hidden', !opts.onConfirm);
+    btnOk.onclick = () => { overlay.classList.add('hidden'); if (opts.onConfirm) opts.onConfirm(); };
+    btnCancel.onclick = () => overlay.classList.add('hidden');
+    document.getElementById('btnCloseModal').onclick = () => overlay.classList.add('hidden');
+    overlay.classList.remove('hidden');
+  }
+
+  // --- Bezier & Path Math ---
+  function cubicBezierPoint(p0, p1, p2, p3, t) {
+    const u = 1 - t, tt = t * t, uu = u * u, uuu = uu * u, ttt = tt * t;
+    return {
+      x: uuu * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + ttt * p3.x,
+      y: uuu * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + ttt * p3.y,
+    };
+  }
+  function cubicBezierTangent(p0, p1, p2, p3, t) {
+    const u = 1 - t;
+    return {
+      x: 3 * u * u * (p1.x - p0.x) + 6 * u * t * (p2.x - p1.x) + 3 * t * t * (p3.x - p2.x),
+      y: 3 * u * u * (p1.y - p0.y) + 6 * u * t * (p2.y - p1.y) + 3 * t * t * (p3.y - p2.y),
+    };
+  }
+
+  function sampleWaypoints(waypoints, samplesPerSeg) {
+    samplesPerSeg = samplesPerSeg || 24;
+    if (!waypoints || !waypoints.length) return { pts: [], totalLen: 0 };
+    if (waypoints.length === 1) return { pts: [{ x: waypoints[0].anchor.x, y: waypoints[0].anchor.y, s: 0, angle: 0 }], totalLen: 0 };
+    const pts = [];
+    let totalLen = 0;
+    for (let i = 0; i < waypoints.length - 1; i++) {
+      const w0 = waypoints[i], w1 = waypoints[i + 1];
+      const p0 = w0.anchor, p3 = w1.anchor;
+      const p1 = w0.nextControl || { x: p0.x + (p3.x - p0.x) * 0.33, y: p0.y + (p3.y - p0.y) * 0.33 };
+      const p2 = w1.prevControl || { x: p0.x + (p3.x - p0.x) * 0.67, y: p0.y + (p3.y - p0.y) * 0.67 };
+      for (let j = (i === 0 ? 0 : 1); j <= samplesPerSeg; j++) {
+        const t = j / samplesPerSeg;
+        const pt = cubicBezierPoint(p0, p1, p2, p3, t);
+        const tan = cubicBezierTangent(p0, p1, p2, p3, t);
+        if (pts.length) totalLen += dist(pts[pts.length - 1], pt);
+        pts.push({ x: pt.x, y: pt.y, s: totalLen, angle: Math.atan2(tan.y, tan.x) });
+      }
+    }
+    for (let i = 0; i < pts.length; i++) {
+      if (isNaN(pts[i].angle)) pts[i].angle = i > 0 ? pts[i - 1].angle : 0;
+    }
+    return { pts, totalLen };
+  }
+
+  function samplePoseAtArc(sampled, u) {
+    const pts = sampled.pts;
+    if (!pts.length) return null;
+    if (pts.length === 1 || sampled.totalLen < 1e-6) return { x: pts[0].x, y: pts[0].y, angle: pts[0].angle };
+    const targetS = clamp(u, 0, 1) * sampled.totalLen;
+    let lo = 0, hi = pts.length - 1;
+    while (lo < hi - 1) {
+      const mid = (lo + hi) >> 1;
+      if (pts[mid].s <= targetS) lo = mid; else hi = mid;
+    }
+    const a = pts[lo], b = pts[hi];
+    const segLen = b.s - a.s;
+    const f = segLen > 1e-6 ? (targetS - a.s) / segLen : 0;
+    let da = b.angle - a.angle;
+    while (da > Math.PI) da -= 2 * Math.PI;
+    while (da < -Math.PI) da += 2 * Math.PI;
+    return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, angle: a.angle + da * f };
+  }
+
+  function pointsToSmoothWaypoints(rawPts, tension) {
+    tension = tension == null ? 0.25 : tension;
+    if (!rawPts || rawPts.length < 2) return [];
+    const n = rawPts.length;
+    return rawPts.map((p, i) => {
+      const prev = rawPts[Math.max(0, i - 1)];
+      const next = rawPts[Math.min(n - 1, i + 1)];
+      const tx = (next.x - prev.x) * tension;
+      const ty = (next.y - prev.y) * tension;
+      return {
+        anchor: { x: +p.x.toFixed(3), y: +p.y.toFixed(3) },
+        prevControl: i === 0 ? null : { x: +(p.x - tx).toFixed(3), y: +(p.y - ty).toFixed(3) },
+        nextControl: i === n - 1 ? null : { x: +(p.x + tx).toFixed(3), y: +(p.y + ty).toFixed(3) },
+      };
+    });
+  }
+
+  function rdpSimplify(pts, epsilon) {
+    if (pts.length < 3) return pts.slice();
+    let maxDist = 0, idx = 0;
+    const start = pts[0], end = pts[pts.length - 1];
+    const len = dist(start, end);
+    for (let i = 1; i < pts.length - 1; i++) {
+      const d = len < 1e-6
+        ? dist(pts[i], start)
+        : Math.abs((end.y - start.y) * pts[i].x - (end.x - start.x) * pts[i].y + end.x * start.y - end.y * start.x) / len;
+      if (d > maxDist) { maxDist = d; idx = i; }
+    }
+    if (maxDist > epsilon) {
+      const left = rdpSimplify(pts.slice(0, idx + 1), epsilon);
+      const right = rdpSimplify(pts.slice(idx), epsilon);
+      return left.slice(0, -1).concat(right);
+    }
+    return [start, end];
+  }
+
+  function easeDrive(t) {
+    t = clamp(t, 0, 1);
+    return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  }
+
+  const sampledCache = new WeakMap();
+  function getSampled(pathObj) {
+    let cached = sampledCache.get(pathObj);
+    if (!cached || cached.wpCount !== pathObj.waypoints.length) {
+      cached = { ...sampleWaypoints(pathObj.waypoints, 24), wpCount: pathObj.waypoints.length };
+      sampledCache.set(pathObj, cached);
+    }
+    return cached;
+  }
+
+  // --- Default Startup Team (Team 1502 Only, Clean Field) ---
+  function initDefaultTeam1502() {
+    const team1502 = {
+      id: uid('team'),
+      number: '1502',
+      name: 'Team 1502',
+      color: '#3b82f6',
+      visible: true,
+      robotLength: null,
+      robotWidth: null,
+      paths: [],
+    };
+    state.teams = [team1502];
+    state.activeTeamId = team1502.id;
+    state.homeTeamId = team1502.id;
+    state.activeLibKey = null;
+    state.activeLibKind = null;
+    currentTime = 0;
+    breakChainOnce = false;
+    pausePlayback();
+    persistState();
+    recomputeHotspots();
+    renderUI();
+    draw();
+  }
+
+  // --- Timing & Overlap Detection ---
+  function getTotalDuration() {
+    let maxT = 15.0;
+    for (const team of state.teams) {
+      if (!team.visible) continue;
+      for (const p of team.paths) {
+        if (!p.visible) continue;
+        const endT = (Number(p.startDelay) || 0) + (Number(p.duration) || 3);
+        if (endT > maxT) maxT = endT;
+      }
+    }
+    return Math.ceil(maxT);
+  }
+
+  function getTeamPoseAtTime(team, t) {
+    const visiblePaths = team.paths.filter(p => p.visible && p.waypoints && p.waypoints.length >= 2);
+    if (!visiblePaths.length) return null;
+    const sorted = [...visiblePaths].sort((a, b) => (a.startDelay || 0) - (b.startDelay || 0));
+    for (let i = sorted.length - 1; i >= 0; i--) {
+      const p = sorted[i];
+      const start = Number(p.startDelay) || 0;
+      const dur = Math.max(0.1, Number(p.duration) || 3);
+      if (t >= start && t <= start + dur) {
+        return { ...samplePoseAtArc(getSampled(p), easeDrive((t - start) / dur)), active: true };
+      }
+    }
+    if (t < (Number(sorted[0].startDelay) || 0)) {
+      return { ...samplePoseAtArc(getSampled(sorted[0]), 0), active: false };
+    }
+    let latest = sorted[0];
+    for (const p of sorted) { if (t >= (Number(p.startDelay) || 0)) latest = p; }
+    return { ...samplePoseAtArc(getSampled(latest), 1), active: false };
+  }
+
+  function getTeamShortBadge(team) {
+    if (!team) return '?';
+    if (team.number) return String(team.number).slice(0, 5);
+    const m = (team.name || '').match(/\d+/);
+    return m ? m[0] : (team.name || 'Team').slice(0, 5);
+  }
+
+  function getPairThresholds(teamA, teamB) {
+    const dA = getTeamDims(teamA);
+    const dB = getTeamDims(teamB);
+    const directDist = (Math.hypot(dA.len, dA.wid) * 0.5 * 0.82) + (Math.hypot(dB.len, dB.wid) * 0.5 * 0.82);
+    const warnDist = directDist + Math.max(0.05, Number(state.collisionMargin) || 0.15);
+    return { directDist, warnDist };
+  }
+
+  function detectCollisionsAtTime(t) {
+    const poses = [];
+    for (const team of state.teams) {
+      if (!team.visible) continue;
+      const pose = getTeamPoseAtTime(team, t);
+      if (pose) poses.push({ team, pose });
+    }
+    const hits = [];
+    for (let i = 0; i < poses.length; i++) {
+      for (let j = i + 1; j < poses.length; j++) {
+        const { directDist, warnDist } = getPairThresholds(poses[i].team, poses[j].team);
+        const d = dist(poses[i].pose, poses[j].pose);
+        if (d < warnDist) {
+          hits.push({
+            teamA: poses[i].team, teamB: poses[j].team,
+            poseA: poses[i].pose, poseB: poses[j].pose,
+            dist: d,
+            severity: d < directDist ? 'overlap' : 'near',
+            mid: { x: (poses[i].pose.x + poses[j].pose.x) * 0.5, y: (poses[i].pose.y + poses[j].pose.y) * 0.5 },
+          });
+        }
+      }
+    }
+    return hits;
+  }
+
+  function recomputeHotspots() {
+    const total = getTotalDuration();
+    const raw = [];
+    for (let t = 0; t <= total; t += 0.1) {
+      for (const h of detectCollisionsAtTime(t)) {
+        raw.push({
+          time: +t.toFixed(2),
+          teamAId: h.teamA.id, teamBId: h.teamB.id,
+          teamAName: h.teamA.name, teamBName: h.teamB.name,
+          badgeA: getTeamShortBadge(h.teamA), badgeB: getTeamShortBadge(h.teamB),
+          severity: h.severity,
+          dist: h.dist, x: h.mid.x, y: h.mid.y,
+        });
+      }
+    }
+    const clustered = [];
+    for (const item of raw) {
+      const prev = clustered.find(c =>
+        ((c.teamAId === item.teamAId && c.teamBId === item.teamBId) ||
+         (c.teamAId === item.teamBId && c.teamBId === item.teamAId)) &&
+        Math.abs(item.time - c.endTime) <= 0.35
+      );
+      if (prev) {
+        prev.endTime = item.time;
+        if (item.severity === 'overlap') prev.severity = 'overlap';
+        if (item.dist < prev.dist) {
+          prev.time = item.time; prev.dist = item.dist; prev.x = item.x; prev.y = item.y;
+        }
+      } else {
+        clustered.push({ ...item, startTime: item.time, endTime: item.time });
+      }
+    }
+    clustered.sort((a, b) => a.time - b.time);
+    timeHotspots = clustered;
+    if (selectedHotspotIdx >= timeHotspots.length) selectedHotspotIdx = -1;
+    updateTimelineUI();
+  }
+
+  function jumpToHotspot(idx) {
+    const h = timeHotspots[idx];
+    if (!h) return;
+    selectedHotspotIdx = idx;
+    pausePlayback();
+    currentTime = h.time;
+    updateTimelineUI();
+    draw();
+  }
+
+  // --- Locked Field Coordinate Transforms ---
+  function computeBaseTransform() {
+    const padX = 44, padY = 38;
+    const availW = Math.max(120, canvasW - padX * 2);
+    const availH = Math.max(80, canvasH - padY * 2);
+    const ppm = Math.min(availW / state.fieldLength, availH / state.fieldWidth);
+    const drawW = state.fieldLength * ppm;
+    const drawH = state.fieldWidth * ppm;
+    baseTransform = { ox: (canvasW - drawW) / 2, oy: (canvasH + drawH) / 2, ppm, drawW, drawH };
+  }
+  function fieldToScreen(fx, fy) {
+    const x = state.fieldFlipped ? (state.fieldLength - fx) : fx;
+    const y = state.fieldFlipped ? (state.fieldWidth - fy) : fy;
+    return { x: baseTransform.ox + x * baseTransform.ppm, y: baseTransform.oy - y * baseTransform.ppm };
+  }
+  function screenToField(sx, sy) {
+    const rx = (sx - baseTransform.ox) / baseTransform.ppm;
+    const ry = (baseTransform.oy - sy) / baseTransform.ppm;
+    return {
+      x: state.fieldFlipped ? (state.fieldLength - rx) : rx,
+      y: state.fieldFlipped ? (state.fieldWidth - ry) : ry,
+    };
+  }
+
+  function resizeCanvas() {
+    const wrap = document.getElementById('canvasWrap');
+    if (!wrap) return;
+    const rect = wrap.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    canvasW = Math.max(240, rect.width || window.innerWidth);
+    canvasH = Math.max(180, rect.height || 360);
+    canvas.width = Math.round(canvasW * dpr);
+    canvas.height = Math.round(canvasH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    computeBaseTransform();
+    draw();
+  }
+
+  function getActiveTeam() {
+    return state.teams.find(t => t.id === state.activeTeamId) || state.teams[0] || null;
+  }
+  function getHomeTeam() {
+    return state.teams.find(t => t.id === state.homeTeamId) || state.teams[0] || null;
+  }
+  function getTeamDims(team) {
+    return {
+      len: (team && Number(team.robotLength) > 0) ? Number(team.robotLength) : state.robotLength,
+      wid: (team && Number(team.robotWidth) > 0) ? Number(team.robotWidth) : state.robotWidth,
+    };
+  }
+  function getTeamDisplayName(team) {
+    if (!team) return 'None';
+    return team.name || (team.number ? 'Team ' + team.number : 'Team');
+  }
+  function getChainEndpoint(team) {
+    if (!team || !team.paths || !team.paths.length) return null;
+    for (let i = team.paths.length - 1; i >= 0; i--) {
+      const p = team.paths[i];
+      if (p.visible && p.waypoints && p.waypoints.length >= 2) {
+        const last = p.waypoints[p.waypoints.length - 1].anchor;
+        return { x: last.x, y: last.y };
+      }
+    }
+    return null;
+  }
+
+  // --- Rendering ---
+  function draw() {
+    if (!ctx) return;
+    ctx.clearRect(0, 0, canvasW, canvasH);
+    ctx.fillStyle = '#090d14';
+    ctx.fillRect(0, 0, canvasW, canvasH);
+
+    const _c1 = fieldToScreen(0, state.fieldWidth);
+    const _c2 = fieldToScreen(state.fieldLength, 0);
+    const tl = { x: Math.min(_c1.x, _c2.x), y: Math.min(_c1.y, _c2.y) };
+    const br = { x: Math.max(_c1.x, _c2.x), y: Math.max(_c1.y, _c2.y) };
+    const fw = br.x - tl.x;
+    const fh = br.y - tl.y;
+    const ppm = baseTransform.ppm;
+
+    // Field floor
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(tl.x, tl.y, fw, fh);
+    ctx.clip();
+
+    const grad = ctx.createRadialGradient(tl.x + fw / 2, tl.y + fh / 2, fh * 0.1, tl.x + fw / 2, tl.y + fh / 2, fw * 0.65);
+    grad.addColorStop(0, '#162032');
+    grad.addColorStop(1, '#0d1421');
+    ctx.fillStyle = grad;
+    ctx.fillRect(tl.x, tl.y, fw, fh);
+
+    if (fieldBgImage) {
+      ctx.save();
+      ctx.globalAlpha = state.fieldImageOpacity;
+      ctx.drawImage(fieldBgImage, tl.x, tl.y, fw, fh);
+      ctx.restore();
+    }
+
+    if (state.showGrid) {
+      ctx.strokeStyle = 'rgba(148,163,184,0.06)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = 0.5; x < state.fieldLength; x += 1) { const p = fieldToScreen(x, 0); ctx.moveTo(p.x, tl.y); ctx.lineTo(p.x, br.y); }
+      for (let y = 0.5; y < state.fieldWidth; y += 1) { const p = fieldToScreen(0, y); ctx.moveTo(tl.x, p.y); ctx.lineTo(br.x, p.y); }
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(148,163,184,0.12)';
+      ctx.beginPath();
+      for (let x = 1; x < state.fieldLength; x += 1) { const p = fieldToScreen(x, 0); ctx.moveTo(p.x, tl.y); ctx.lineTo(p.x, br.y); }
+      for (let y = 1; y < state.fieldWidth; y += 1) { const p = fieldToScreen(0, y); ctx.moveTo(tl.x, p.y); ctx.lineTo(br.x, p.y); }
+      ctx.stroke();
+    }
+
+    drawRebuiltField(tl, br, fw, fh, ppm);
+    ctx.restore();
+
+    // Outer border & alliance walls
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(tl.x, tl.y, fw, fh);
+    const leftWallX = Math.min(tl.x, br.x);
+    const rightWallX = Math.max(tl.x, br.x);
+    const topWallY = Math.min(tl.y, br.y);
+    const botWallY = Math.max(tl.y, br.y);
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = state.fieldFlipped ? '#ef4444' : '#3b82f6';
+    ctx.beginPath(); ctx.moveTo(leftWallX, topWallY); ctx.lineTo(leftWallX, botWallY); ctx.stroke();
+    ctx.strokeStyle = state.fieldFlipped ? '#3b82f6' : '#ef4444';
+    ctx.beginPath(); ctx.moveTo(rightWallX, topWallY); ctx.lineTo(rightWallX, botWallY); ctx.stroke();
+
+    // Axis ticks
+    if (state.showGrid && ppm > 18) {
+      ctx.fillStyle = '#64748b';
+      ctx.font = '10px ui-monospace, monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      for (let x = 0; x <= Math.floor(state.fieldLength); x += 2) {
+        const p = fieldToScreen(x, 0);
+        ctx.fillText(x + 'm', p.x, br.y + 6);
+      }
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      for (let y = 0; y <= Math.floor(state.fieldWidth); y += 2) {
+        const p = fieldToScreen(0, y);
+        ctx.fillText(y + 'm', tl.x - 7, p.y);
+      }
+    }
+
+    // Wall labels outside field (always upright, match current side)
+    ctx.save();
+    ctx.font = '700 10px -apple-system, sans-serif';
+    ctx.textBaseline = 'bottom';
+    ctx.fillStyle = state.fieldFlipped ? '#f87171' : '#60a5fa'; ctx.textAlign = 'left';
+    ctx.fillText(state.fieldFlipped ? 'RED ALLIANCE WALL' : 'BLUE ALLIANCE WALL', tl.x, tl.y - 6);
+    ctx.fillStyle = state.fieldFlipped ? '#60a5fa' : '#f87171'; ctx.textAlign = 'right';
+    ctx.fillText(state.fieldFlipped ? 'BLUE ALLIANCE WALL' : 'RED ALLIANCE WALL', br.x, tl.y - 6);
+    ctx.restore();
+
+    // Predicted overlap hotspots
+    if (state.showHotspots) {
+      for (const h of timeHotspots) {
+        const sp = fieldToScreen(h.x, h.y);
+        const rad = Math.max(8, ppm * 0.25);
+        ctx.save();
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, rad, 0, Math.PI * 2);
+        const isOv = h.severity === 'overlap';
+        ctx.fillStyle = isOv ? 'rgba(244,63,94,0.18)' : 'rgba(245,158,11,0.14)'; ctx.fill();
+        ctx.strokeStyle = isOv ? 'rgba(251,113,133,0.82)' : 'rgba(251,191,36,0.75)'; ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]);
+        ctx.font = '600 9px ui-monospace, monospace';
+        ctx.fillStyle = isOv ? '#fda4af' : '#fde68a'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+        ctx.fillText('!' + ' ' + h.time.toFixed(1) + 's', sp.x, sp.y - rad - 3);
+        ctx.restore();
+      }
+    }
+
+    // Paths (inactive first, active on top)
+    const orderedTeams = [...state.teams].sort((a, b) =>
+      a.id === state.activeTeamId ? 1 : b.id === state.activeTeamId ? -1 : 0
+    );
+    for (const team of orderedTeams) {
+      if (!team.visible) continue;
+      const isActive = team.id === state.activeTeamId;
+      for (const p of team.paths) {
+        if (!p.visible || !p.waypoints || p.waypoints.length < 2) continue;
+        drawPath(team, p, isActive);
+      }
+    }
+
+    // Chained freehand SNAP ring
+    if (tool === 'freehand' && state.chainFreehand && !breakChainOnce) {
+      const activeTeam = getActiveTeam();
+      const chainPt = getChainEndpoint(activeTeam);
+      if (chainPt) {
+        const sp = fieldToScreen(chainPt.x, chainPt.y);
+        ctx.save();
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, 13, 0, Math.PI * 2);
+        ctx.strokeStyle = activeTeam.color; ctx.lineWidth = 2;
+        ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]);
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = activeTeam.color; ctx.fill();
+        ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.font = '700 8.5px ui-monospace, monospace';
+        ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText('SNAP', sp.x, sp.y + 15);
+        ctx.restore();
+      }
+    }
+
+    // Draft waypoint preview
+    if (tool === 'waypoint' && waypointDraft.length > 0) {
+      const activeTeam = getActiveTeam();
+      const color = activeTeam ? activeTeam.color : '#38bdf8';
+      const preview = hoverField ? [...waypointDraft, hoverField] : waypointDraft;
+      const sampled = sampleWaypoints(pointsToSmoothWaypoints(preview), 16);
+      if (sampled.pts.length > 1) {
+        ctx.save();
+        ctx.strokeStyle = color; ctx.globalAlpha = 0.78; ctx.lineWidth = 2.5;
+        ctx.setLineDash([6, 6]); ctx.beginPath();
+        sampled.pts.forEach((pt, idx) => {
+          const sp = fieldToScreen(pt.x, pt.y);
+          if (idx === 0) ctx.moveTo(sp.x, sp.y); else ctx.lineTo(sp.x, sp.y);
+        });
+        ctx.stroke(); ctx.restore();
+      }
+      waypointDraft.forEach((pt, idx) => {
+        const sp = fieldToScreen(pt.x, pt.y);
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, idx === 0 ? 6 : 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = color; ctx.fill();
+        ctx.strokeStyle = '#090d14'; ctx.lineWidth = 2; ctx.stroke();
+      });
+    }
+
+    // Freehand stroke preview
+    if (isDrawingFreehand && freehandPts.length > 1) {
+      const activeTeam = getActiveTeam();
+      ctx.save();
+      ctx.strokeStyle = activeTeam ? activeTeam.color : '#38bdf8';
+      ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      freehandPts.forEach((pt, idx) => {
+        const sp = fieldToScreen(pt.x, pt.y);
+        if (idx === 0) ctx.moveTo(sp.x, sp.y); else ctx.lineTo(sp.x, sp.y);
+      });
+      ctx.stroke(); ctx.restore();
+    }
+
+    // Live collision check
+    activeCollisions = detectCollisionsAtTime(currentTime);
+    const collidingIds = new Set();
+    for (const c of activeCollisions) { collidingIds.add(c.teamA.id); collidingIds.add(c.teamB.id); }
+
+    // Draw robots
+    for (const team of orderedTeams) {
+      if (!team.visible) continue;
+      const pose = getTeamPoseAtTime(team, currentTime);
+      if (pose) drawRobot(team, pose, ppm, collidingIds.has(team.id));
+    }
+
+    // Team labels cleanly above robots
+    if (state.showLabels) {
+      const offset = Math.max(26, (state.robotWidth * ppm) * 0.62 + 12);
+      for (const team of orderedTeams) {
+        if (!team.visible) continue;
+        const firstPath = team.paths.find(p => p.visible && p.waypoints && p.waypoints.length >= 2);
+        if (!firstPath) continue;
+        const sampled = getSampled(firstPath);
+        if (!sampled.pts.length) continue;
+        const sStart = fieldToScreen(sampled.pts[0].x, sampled.pts[0].y);
+        ctx.save();
+        ctx.font = '600 10px -apple-system, sans-serif';
+        const tw = ctx.measureText(team.name).width + 12;
+        const lx = clamp(sStart.x - tw / 2, 6, canvasW - tw - 6);
+        const ly = clamp(sStart.y - offset - 9, 6, canvasH - 22);
+        ctx.fillStyle = 'rgba(13,19,31,0.92)';
+        roundRect(ctx, lx, ly, tw, 17, 6); ctx.fill();
+        ctx.strokeStyle = team.color; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.fillStyle = '#f1f5f9'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(team.name, lx + tw / 2, ly + 8.8);
+        ctx.restore();
+      }
+    }
+
+    // Live collision connectors
+    for (const c of activeCollisions) {
+      const sa = fieldToScreen(c.poseA.x, c.poseA.y);
+      const sb = fieldToScreen(c.poseB.x, c.poseB.y);
+      const sm = fieldToScreen(c.mid.x, c.mid.y);
+      ctx.save();
+      ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(sa.x, sa.y); ctx.lineTo(sb.x, sb.y); ctx.stroke();
+      ctx.setLineDash([]);
+      const lbl = c.dist.toFixed(2) + 'm';
+      ctx.font = '700 10px ui-monospace, monospace';
+      const tw = ctx.measureText(lbl).width + 10;
+      ctx.fillStyle = 'rgba(136,19,55,0.92)';
+      roundRect(ctx, sm.x - tw / 2, sm.y - 9, tw, 18, 9); ctx.fill();
+      ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = '#ffe4e6'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(lbl, sm.x, sm.y);
+      ctx.restore();
+    }
+
+    const banner = document.getElementById('collisionBanner');
+    if (activeCollisions.length > 0) {
+      const f = activeCollisions[0];
+      const extra = activeCollisions.length > 1 ? ` (+${activeCollisions.length - 1} more)` : '';
+      document.getElementById('collisionBannerText').textContent =
+        `Close proximity: ${f.teamA.name} <-> ${f.teamB.name} (${f.dist.toFixed(2)}m)${extra}`;
+      banner.classList.remove('hidden');
+    } else {
+      banner.classList.add('hidden');
+    }
+  }
+
+  function drawRebuiltField(tl, br, fw, fh, ppm) {
+    const FL = state.fieldLength; // 16.54m
+    const FW = state.fieldWidth;  // 8.07m
+    const azDepth = 4.03;         // 158.6 in
+    const nzDepth = 7.19;         // 283 in
+    const nzStart = (FL - nzDepth) / 2;
+    const midX = FL / 2;
+    const midY = FW / 2;
+
+    const fRect = (x0, y0, w, h) => {
+      const a = fieldToScreen(x0, y0 + h);
+      const b = fieldToScreen(x0 + w, y0);
+      return {
+        x: Math.min(a.x, b.x),
+        y: Math.min(a.y, b.y),
+        w: Math.abs(b.x - a.x),
+        h: Math.abs(b.y - a.y),
+      };
+    };
+
+    const drawStripedBump = (r, baseColor, stripeColor) => {
+      ctx.save();
+      ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
+      ctx.fillStyle = baseColor; ctx.fillRect(r.x, r.y, r.w, r.h);
+      ctx.strokeStyle = stripeColor;
+      ctx.lineWidth = Math.max(2, ppm * 0.08);
+      const step = Math.max(6, ppm * 0.24);
+      ctx.beginPath();
+      for (let i = -r.h; i < r.w + r.h; i += step) {
+        ctx.moveTo(r.x + i, r.y + r.h);
+        ctx.lineTo(r.x + i + r.h * 0.65, r.y);
+      }
+      ctx.stroke(); ctx.restore();
+      ctx.strokeStyle = stripeColor; ctx.lineWidth = 1.5; ctx.strokeRect(r.x, r.y, r.w, r.h);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(248,250,252,0.55)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(r.x + r.w / 2, r.y); ctx.lineTo(r.x + r.w / 2, r.y + r.h); ctx.stroke();
+      ctx.restore();
+    };
+
+    // Zones
+    const blueAz = fRect(0, 0, azDepth, FW);
+    ctx.fillStyle = 'rgba(59,130,246,0.10)'; ctx.fillRect(blueAz.x, blueAz.y, blueAz.w, blueAz.h);
+    const redAz = fRect(FL - azDepth, 0, azDepth, FW);
+    ctx.fillStyle = 'rgba(239,68,68,0.10)'; ctx.fillRect(redAz.x, redAz.y, redAz.w, redAz.h);
+    const neutral = fRect(nzStart, 0, nzDepth, FW);
+    ctx.fillStyle = 'rgba(148,163,184,0.04)'; ctx.fillRect(neutral.x, neutral.y, neutral.w, neutral.h);
+
+    // Zone boundary lines
+    ctx.save();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(96,165,250,0.55)';
+    ctx.beginPath(); ctx.moveTo(blueAz.x + blueAz.w, tl.y); ctx.lineTo(blueAz.x + blueAz.w, br.y); ctx.stroke();
+    ctx.strokeStyle = 'rgba(248,113,113,0.55)';
+    ctx.beginPath(); ctx.moveTo(redAz.x, tl.y); ctx.lineTo(redAz.x, br.y); ctx.stroke();
+    ctx.restore();
+
+    // Center Line
+    const cTop = fieldToScreen(midX, FW);
+    const cBot = fieldToScreen(midX, 0);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(248,250,252,0.72)'; ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
+    ctx.beginPath(); ctx.moveTo(cTop.x, cTop.y); ctx.lineTo(cBot.x, cBot.y); ctx.stroke();
+    ctx.restore();
+
+    // Zone Labels
+    if (ppm > 16) {
+      ctx.save();
+      ctx.font = `700 ${clamp(Math.round(ppm * 0.22), 9, 12)}px -apple-system, sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const labelY = state.fieldFlipped ? 0.5 : (FW - 0.5);
+      const clLabelY = state.fieldFlipped ? (FW - 0.42) : 0.42;
+      const bLbl = fieldToScreen(azDepth * 0.54, labelY);
+      ctx.fillStyle = 'rgba(96,165,250,0.52)'; ctx.fillText('BLUE ALLIANCE ZONE', bLbl.x, bLbl.y);
+      const rLbl = fieldToScreen(FL - azDepth * 0.54, labelY);
+      ctx.fillStyle = 'rgba(248,113,113,0.52)'; ctx.fillText('RED ALLIANCE ZONE', rLbl.x, rLbl.y);
+      const nzLbl = fieldToScreen(midX, labelY);
+      ctx.fillStyle = 'rgba(226,232,240,0.44)'; ctx.fillText('NEUTRAL ZONE', nzLbl.x, nzLbl.y);
+      const clLbl = fieldToScreen(midX, clLabelY);
+      ctx.font = '600 9px ui-monospace, monospace';
+      ctx.fillStyle = 'rgba(248,250,252,0.58)'; ctx.fillText('CENTER LINE', clLbl.x, clLbl.y);
+      ctx.restore();
+    }
+
+    // Symmetrical field elements (nominal REBUILT dimensions)
+    const hubW = 1.19, hubH = 1.19, hexFlat = 1.06;
+    const bumpW = 1.854, bumpD = 1.128, trenchD = 1.194;
+    const hubY0 = midY - hubW / 2;
+    const lowBumpY0 = hubY0 - bumpW;
+    const highBumpY0 = hubY0 + hubW;
+    const lowTrenchH = Math.max(0.8, lowBumpY0);
+    const highTrenchH = Math.max(0.8, FW - (highBumpY0 + bumpW));
+
+    const sides = [
+      {
+        hubX0: azDepth, bumpX0: azDepth + (hubH - bumpD) / 2, trenchX0: azDepth + (hubH - trenchD) / 2,
+        depotX0: 0, depotY0: 5.55, towerX0: 0, towerY0: 3.12, outpostX0: 0, outpostY0: 0,
+        primary: '#3b82f6', fill: 'rgba(30,58,138,0.55)', stripe: 'rgba(96,165,250,0.42)', accent: '#93c5fd',
+      },
+      {
+        hubX0: FL - azDepth - hubH, bumpX0: FL - azDepth - hubH + (hubH - bumpD) / 2, trenchX0: FL - azDepth - hubH + (hubH - trenchD) / 2,
+        depotX0: FL - 0.686, depotY0: FW - 5.55 - 1.07, towerX0: FL - 1.143, towerY0: FW - 3.12 - 1.251,
+        outpostX0: FL - 1.25, outpostY0: FW - 1.45,
+        primary: '#ef4444', fill: 'rgba(127,29,29,0.55)', stripe: 'rgba(248,113,113,0.42)', accent: '#fca5a5',
+      },
+    ];
+
+    for (const s of sides) {
+      // Trenches
+      for (const tr of [fRect(s.trenchX0, 0, trenchD, lowTrenchH), fRect(s.trenchX0, highBumpY0 + bumpW, trenchD, highTrenchH)]) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(15,23,42,0.72)'; ctx.fillRect(tr.x, tr.y, tr.w, tr.h);
+        ctx.strokeStyle = 'rgba(148,163,184,0.48)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+        ctx.strokeRect(tr.x, tr.y, tr.w, tr.h); ctx.setLineDash([]);
+        ctx.fillStyle = s.stripe; ctx.fillRect(tr.x + tr.w * 0.43, tr.y, tr.w * 0.14, tr.h);
+        ctx.font = '600 8px ui-monospace, monospace'; ctx.fillStyle = '#cbd5e1';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('TRENCH', tr.x + tr.w / 2, tr.y + tr.h / 2);
+        ctx.restore();
+      }
+      // Bumps
+      for (const bp of [fRect(s.bumpX0, lowBumpY0, bumpD, bumpW), fRect(s.bumpX0, highBumpY0, bumpD, bumpW)]) {
+        drawStripedBump(bp, s.fill, s.stripe);
+        ctx.save();
+        ctx.font = '700 8.5px ui-monospace, monospace'; ctx.fillStyle = '#f8fafc';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('BUMP', bp.x + bp.w / 2, bp.y + bp.h / 2);
+        ctx.restore();
+      }
+      // Hub with hex opening
+      const hub = fRect(s.hubX0, hubY0, hubW, hubH);
+      ctx.save();
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(hub.x, hub.y, hub.w, hub.h);
+      ctx.strokeStyle = s.primary; ctx.lineWidth = 2.5; ctx.strokeRect(hub.x, hub.y, hub.w, hub.h);
+      const hcx = hub.x + hub.w / 2, hcy = hub.y + hub.h / 2, hexR = (hexFlat * ppm) / 2;
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const ang = (Math.PI / 3) * i;
+        const hx = hcx + Math.cos(ang) * hexR, hy = hcy + Math.sin(ang) * hexR;
+        if (i === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
+      }
+      ctx.closePath();
+      ctx.fillStyle = '#090d14'; ctx.fill();
+      ctx.strokeStyle = s.accent; ctx.lineWidth = 2; ctx.stroke();
+      ctx.font = '700 9px ui-monospace, monospace'; ctx.fillStyle = '#f8fafc';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('HUB', hcx, hcy);
+      ctx.restore();
+      // Depot
+      const depot = fRect(s.depotX0, s.depotY0, 0.686, 1.07);
+      ctx.save();
+      ctx.fillStyle = 'rgba(30,41,59,0.85)'; ctx.fillRect(depot.x, depot.y, depot.w, depot.h);
+      ctx.strokeStyle = s.accent; ctx.lineWidth = 1.5; ctx.strokeRect(depot.x, depot.y, depot.w, depot.h);
+      ctx.font = '600 8px ui-monospace, monospace'; ctx.fillStyle = '#e2e8f0';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('DEPOT', depot.x + depot.w / 2, depot.y + depot.h / 2);
+      ctx.restore();
+      // Tower
+      const tower = fRect(s.towerX0, s.towerY0, 1.143, 1.251);
+      ctx.save();
+      ctx.fillStyle = s.fill; ctx.fillRect(tower.x, tower.y, tower.w, tower.h);
+      ctx.strokeStyle = s.primary; ctx.lineWidth = 2; ctx.strokeRect(tower.x, tower.y, tower.w, tower.h);
+      ctx.strokeStyle = 'rgba(248,250,252,0.35)'; ctx.lineWidth = 1.2;
+      for (let i = 1; i <= 2; i++) {
+        const rx = tower.x + (tower.w * i) / 3;
+        ctx.beginPath(); ctx.moveTo(rx, tower.y + 3); ctx.lineTo(rx, tower.y + tower.h - 3); ctx.stroke();
+      }
+      ctx.font = '700 8.5px ui-monospace, monospace'; ctx.fillStyle = '#f8fafc';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('TOWER', tower.x + tower.w / 2, tower.y + tower.h / 2);
+      ctx.restore();
+      // Outpost Area
+      const outpost = fRect(s.outpostX0, s.outpostY0, 1.25, 1.45);
+      ctx.save();
+      ctx.fillStyle = 'rgba(148,163,184,0.08)'; ctx.fillRect(outpost.x, outpost.y, outpost.w, outpost.h);
+      ctx.strokeStyle = 'rgba(226,232,240,0.35)'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
+      ctx.strokeRect(outpost.x, outpost.y, outpost.w, outpost.h); ctx.setLineDash([]);
+      ctx.font = '600 7.5px ui-monospace, monospace'; ctx.fillStyle = 'rgba(226,232,240,0.75)';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('OUTPOST', outpost.x + outpost.w / 2, outpost.y + outpost.h / 2);
+      ctx.restore();
+    }
+  }
+
+  function drawPath(team, pathObj, isActive) {
+    const sampled = getSampled(pathObj);
+    if (sampled.pts.length < 2) return;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(9,13,20,0.72)';
+    ctx.lineWidth = isActive ? 6.5 : 5;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    sampled.pts.forEach((pt, idx) => { const sp = fieldToScreen(pt.x, pt.y); if (idx === 0) ctx.moveTo(sp.x, sp.y); else ctx.lineTo(sp.x, sp.y); });
+    ctx.stroke();
+
+    ctx.strokeStyle = team.color;
+    ctx.globalAlpha = isActive ? 0.96 : 0.72;
+    ctx.lineWidth = isActive ? 3.5 : 2.5;
+    ctx.beginPath();
+    sampled.pts.forEach((pt, idx) => { const sp = fieldToScreen(pt.x, pt.y); if (idx === 0) ctx.moveTo(sp.x, sp.y); else ctx.lineTo(sp.x, sp.y); });
+    ctx.stroke();
+    ctx.restore();
+
+    if (state.showArrows && sampled.totalLen > 0.8) {
+      const spacing = Math.max(1.8, sampled.totalLen / 4);
+      for (let d = spacing * 0.55; d < sampled.totalLen - 0.35; d += spacing) {
+        const pose = samplePoseAtArc(sampled, d / sampled.totalLen);
+        if (!pose) continue;
+        const sp = fieldToScreen(pose.x, pose.y);
+        ctx.save();
+        ctx.translate(sp.x, sp.y); ctx.rotate(state.fieldFlipped ? (-pose.angle + Math.PI) : -pose.angle);
+        ctx.fillStyle = team.color; ctx.strokeStyle = '#090d14'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(7, 0); ctx.lineTo(-5, -4.5); ctx.lineTo(-2.5, 0); ctx.lineTo(-5, 4.5); ctx.closePath();
+        ctx.fill(); ctx.stroke(); ctx.restore();
+      }
+    }
+
+    const sStart = fieldToScreen(sampled.pts[0].x, sampled.pts[0].y);
+    const sEnd = fieldToScreen(sampled.pts[sampled.pts.length - 1].x, sampled.pts[sampled.pts.length - 1].y);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(sStart.x, sStart.y, isActive ? 6 : 5, 0, Math.PI * 2);
+    ctx.fillStyle = team.color; ctx.fill(); ctx.strokeStyle = '#090d14'; ctx.lineWidth = 2; ctx.stroke();
+    const r = isActive ? 5.5 : 4.5;
+    ctx.translate(sEnd.x, sEnd.y); ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = '#090d14'; ctx.fillRect(-r, -r, r * 2, r * 2);
+    ctx.strokeStyle = team.color; ctx.lineWidth = 2.2; ctx.strokeRect(-r, -r, r * 2, r * 2);
+    ctx.restore();
+
+    if (isActive && state.showWaypoints) {
+      for (const wp of pathObj.waypoints) {
+        const sp = fieldToScreen(wp.anchor.x, wp.anchor.y);
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#e2e8f0'; ctx.fill(); ctx.strokeStyle = '#090d14'; ctx.lineWidth = 1; ctx.stroke();
+      }
+    }
+  }
+
+  function drawRobot(team, pose, ppm, isColliding) {
+    const dims = getTeamDims(team);
+    const sp = fieldToScreen(pose.x, pose.y);
+    const rw = dims.len * ppm;
+    const rh = dims.wid * ppm;
+    const angleScreen = state.fieldFlipped ? (-pose.angle + Math.PI) : -pose.angle;
+    ctx.save();
+    ctx.translate(sp.x, sp.y);
+    if (isColliding) {
+      const pulse = 0.5 + 0.5 * Math.sin(Date.now() * 0.015);
+      ctx.beginPath(); ctx.arc(0, 0, Math.hypot(rw, rh) * 0.62 + pulse * 5, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(244,63,94,${0.18 + pulse * 0.16})`; ctx.fill();
+      ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2; ctx.stroke();
+    }
+    ctx.rotate(angleScreen);
+    ctx.fillStyle = isColliding ? 'rgba(225,29,72,0.42)' : hexToRgba(team.color, 0.28);
+    roundRect(ctx, -rw / 2, -rh / 2, rw, rh, Math.min(6, rw * 0.12)); ctx.fill();
+    ctx.strokeStyle = isColliding ? '#fda4af' : team.color;
+    ctx.lineWidth = isColliding ? 3 : 2.5; ctx.stroke();
+
+    const barThick = Math.max(3, Math.min(5, rw * 0.12));
+    ctx.fillStyle = isColliding ? '#ffe4e6' : '#f8fafc';
+    roundRect(ctx, rw / 2 - barThick - 1, -rh * 0.34, barThick, rh * 0.68, 2); ctx.fill();
+
+    const m = team.name.match(/\d+/);
+    const badge = team.number ? String(team.number).slice(0, 5) : (m ? m[0] : team.name.slice(0, 4));
+    if (rw >= 22) {
+      ctx.rotate(-angleScreen);
+      ctx.font = `700 ${clamp(Math.round(rw * 0.24), 8, 12)}px ui-monospace, monospace`;
+      ctx.fillStyle = '#f8fafc'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(badge, 0, 0);
+    }
+    ctx.restore();
+  }
+
+  // --- Playback ---
+  function startPlayback() {
+    if (isPlaying) return;
+    if (currentTime >= getTotalDuration() - 0.01) currentTime = 0;
+    isPlaying = true; lastFrameTs = null; updatePlayIcon();
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(tick);
+  }
+  function pausePlayback() {
+    isPlaying = false; lastFrameTs = null;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    updatePlayIcon();
+    draw();
+  }
+  function togglePlayback() { if (isPlaying) pausePlayback(); else startPlayback(); }
+  function tick(ts) {
+    if (!isPlaying) return;
+    if (lastFrameTs === null) lastFrameTs = ts;
+    const dt = Math.min(0.1, (ts - lastFrameTs) / 1000);
+    lastFrameTs = ts;
+    const total = getTotalDuration();
+    currentTime += dt * playbackSpeed;
+    if (currentTime >= total) {
+      currentTime = total; isPlaying = false; updatePlayIcon(); updateTimelineUI(); draw(); return;
+    }
+    updateTimelineUI(); draw();
+    rafId = requestAnimationFrame(tick);
+  }
+  function updatePlayIcon() {
+    const icon = document.getElementById('iconPlayPause');
+    if (icon) {
+      icon.innerHTML = isPlaying ? ICONS.pause : ICONS.play;
+      icon.style.marginLeft = isPlaying ? '0' : '2px';
+    }
+  }
+  function updateTimelineUI() {
+    const total = getTotalDuration();
+    const scrub = document.getElementById('timeScrubber');
+    scrub.max = total; scrub.value = currentTime;
+    document.getElementById('lblCurrentTime').textContent = currentTime.toFixed(2) + 's';
+    document.getElementById('lblTotalTime').textContent = total.toFixed(2) + 's';
+
+    // Scrubber severity bands + clickable pins
+    const ticks = document.getElementById('scrubberTicks');
+    ticks.innerHTML = '';
+    timeHotspots.forEach((h, idx) => {
+      const startPct = clamp((h.startTime / total) * 100, 0, 100);
+      const endPct = clamp((h.endTime / total) * 100, 0, 100);
+      const band = document.createElement('div');
+      band.className = 'scrub-band ' + h.severity;
+      band.style.left = startPct + '%';
+      band.style.width = Math.max(1.2, endPct - startPct) + '%';
+      ticks.appendChild(band);
+
+      const pin = document.createElement('button');
+      pin.type = 'button';
+      pin.className = 'scrub-pin ' + h.severity;
+      pin.style.left = clamp((h.time / total) * 100, 0, 100) + '%';
+      pin.title = `${h.time.toFixed(1)}s · ${h.badgeA} × ${h.badgeB} · ${h.dist.toFixed(2)}m (${h.severity === 'overlap' ? 'Overlap' : 'Near-miss'})`;
+      pin.addEventListener('click', (e) => { e.stopPropagation(); jumpToHotspot(idx); });
+      ticks.appendChild(pin);
+    });
+
+    const summary = document.getElementById('hotspotSummary');
+    const overlaps = timeHotspots.filter(h => h.severity === 'overlap').length;
+    const nears = timeHotspots.length - overlaps;
+    if (!timeHotspots.length) {
+      summary.textContent = 'Clear — No Overlaps';
+      summary.style.color = '#34d399';
+    } else {
+      const parts = [];
+      if (overlaps) parts.push(`${overlaps} overlap${overlaps > 1 ? 's' : ''}`);
+      if (nears) parts.push(`${nears} near-miss`);
+      summary.textContent = parts.join(' · ');
+      summary.style.color = overlaps ? '#fb7185' : '#fbbf24';
+    }
+
+    // Collision Point Chips strip
+    const strip = document.getElementById('collisionStrip');
+    if (strip) {
+      strip.innerHTML = '';
+      if (!timeHotspots.length) {
+        strip.innerHTML = '<span class="clear-badge">Clear — No Overlaps</span>';
+      } else {
+        timeHotspots.forEach((h, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `coll-chip ${h.severity}${selectedHotspotIdx === idx ? ' selected' : ''}`;
+          btn.title = `Jump to ${h.time.toFixed(2)}s (${h.severity === 'overlap' ? 'Direct robot overlap' : 'Tight near-miss'})`;
+          btn.innerHTML = `<span class="coll-dot"></span><span>${h.time.toFixed(1)}s · ${escapeHtml(h.badgeA)} × ${escapeHtml(h.badgeB)} · ${h.dist.toFixed(2)}m</span>`;
+          btn.addEventListener('click', () => jumpToHotspot(idx));
+          strip.appendChild(btn);
+        });
+      }
+    }
+  }
+
+  // --- UI Rendering ---
+  function renderUI() {
+    document.getElementById('inputRobotLength').value = state.robotLength;
+    document.getElementById('inputRobotWidth').value = state.robotWidth;
+    document.getElementById('inputCollisionMargin').value = state.collisionMargin;
+    document.getElementById('valMargin').textContent = Number(state.collisionMargin).toFixed(2) + 'm';
+    document.getElementById('chkGrid').checked = state.showGrid;
+    document.getElementById('chkArrows').checked = state.showArrows;
+    document.getElementById('chkLabels').checked = state.showLabels;
+    document.getElementById('chkWaypoints').checked = state.showWaypoints;
+    document.getElementById('chkHotspots').checked = state.showHotspots;
+    document.getElementById('chkChainFreehand').checked = state.chainFreehand !== false;
+    const flipBtn = document.getElementById('btnFlipField');
+    if (flipBtn) {
+      flipBtn.classList.toggle('flipped', state.fieldFlipped);
+      document.getElementById('flipFieldLabel').textContent = state.fieldFlipped ? 'Red | Blue' : 'Blue | Red';
+    }
+    document.getElementById('inputFieldOpacity').value = state.fieldImageOpacity;
+    document.getElementById('valFieldOpacity').textContent = Math.round(state.fieldImageOpacity * 100) + '%';
+    document.getElementById('inputFieldLength').value = state.fieldLength;
+    document.getElementById('inputFieldWidth').value = state.fieldWidth;
+    document.getElementById('btnClearFieldImage').classList.toggle('hidden', !fieldBgImage);
+
+    const active = getActiveTeam();
+    document.getElementById('activePillDot').style.background = active ? active.color : '#64748b';
+    document.getElementById('activePillName').textContent = active ? active.name : 'None';
+
+    const list = document.getElementById('teamList');
+    list.innerHTML = '';
+    if (!state.teams.length) {
+      list.innerHTML = '<div class="empty-box" style="text-align:center;">No teams yet. Click "+ Add Team" to add one.</div>';
+    } else {
+      const homeTeam = getHomeTeam();
+      for (const team of state.teams) {
+        const isActive = active && team.id === active.id;
+        const isHome = homeTeam && team.id === homeTeam.id;
+        const isEditing = editingTeamId === team.id;
+        const dims = getTeamDims(team);
+        const card = document.createElement('div');
+        card.className = 'team-card' + (isActive ? ' active' : '');
+        card.innerHTML = `
+          <div class="team-row">
+            <input type="color" value="${escapeHtml(team.color)}" data-a="color" class="team-color" title="Change color" />
+            <input type="text" value="${escapeHtml(team.name)}" data-a="rename" class="inline-input" />
+            <button data-a="home" class="icon-btn" type="button" title="${isHome ? 'Primary Home Team' : 'Set as My Team (Home)'}" style="${isHome ? 'color:#fbbf24;' : ''}">${ICONS.star}</button>
+            <button data-a="edit" class="icon-btn" type="button" title="Customize team & robot size" style="${isEditing ? 'color:#38bdf8;' : ''}">${ICONS.edit}</button>
+            <button data-a="vis" class="icon-btn" type="button" title="${team.visible ? 'Hide layer' : 'Show layer'}">${team.visible ? ICONS.eye : ICONS.eyeOff}</button>
+            <button data-a="del" class="icon-btn danger" type="button" title="Delete team layer">${ICONS.trash}</button>
+          </div>
+          <div class="team-meta mono">
+            <span style="display:inline-flex;align-items:center;gap:6px;">
+              ${isHome ? '<span class="home-badge">My Team</span>' : ''}
+              <span>${team.paths.length} path${team.paths.length !== 1 ? 's' : ''}</span>
+              <span style="color:#64748b;">${dims.len.toFixed(2)}×${dims.wid.toFixed(2)}m</span>
+            </span>
+            <span style="color:#7dd3fc">${isActive ? 'Active' : ''}</span>
+          </div>
+          ${isEditing ? `
+            <div class="team-edit-panel">
+              <div class="grid-2">
+                <label><span class="field-lbl">Team #</span><input type="text" data-e="num" class="text-input mono" value="${escapeHtml(team.number || '')}" placeholder="e.g. 254" /></label>
+                <label><span class="field-lbl">Team Name</span><input type="text" data-e="name" class="text-input" value="${escapeHtml(team.name)}" /></label>
+              </div>
+              <div class="grid-2">
+                <label><span class="field-lbl">Robot Length (m)</span><input type="number" step="0.01" min="0.3" max="1.6" data-e="len" class="num-input mono" value="${dims.len.toFixed(2)}" /></label>
+                <label><span class="field-lbl">Robot Width (m)</span><input type="number" step="0.01" min="0.3" max="1.6" data-e="wid" class="num-input mono" value="${dims.wid.toFixed(2)}" /></label>
+              </div>
+              <div style="display:flex;justify-content:flex-end;">
+                <button data-e="done" class="btn-primary btn-sm" type="button">Done</button>
+              </div>
+            </div>
+          ` : ''}`;
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('button') || e.target.tagName === 'INPUT' || e.target.closest('.team-edit-panel')) return;
+          state.activeTeamId = team.id; breakChainOnce = false; persistState(); renderUI(); draw();
+        });
+        card.querySelector('[data-a="color"]').addEventListener('input', (e) => {
+          team.color = e.target.value; persistState();
+          if (active && team.id === active.id) document.getElementById('activePillDot').style.background = team.color;
+          draw();
+        });
+        card.querySelector('[data-a="rename"]').addEventListener('change', (e) => {
+          const v = e.target.value.trim();
+          if (v) { team.name = v; persistState(); renderUI(); draw(); }
+        });
+        card.querySelector('[data-a="home"]').addEventListener('click', () => {
+          state.homeTeamId = team.id;
+          state.activeTeamId = team.id;
+          persistState(); renderUI(); draw();
+          showToast(team.name + ' set as My Team (Home)', 'success');
+        });
+        card.querySelector('[data-a="edit"]').addEventListener('click', () => {
+          editingTeamId = isEditing ? null : team.id;
+          renderUI();
+        });
+        card.querySelector('[data-a="vis"]').addEventListener('click', () => {
+          team.visible = !team.visible; persistState(); recomputeHotspots(); renderUI(); draw();
+        });
+        card.querySelector('[data-a="del"]').addEventListener('click', () => {
+          showModal('Delete Team Layer', `Remove <b>${escapeHtml(team.name)}</b> and its ${team.paths.length} path(s)?`, {
+            okText: 'Delete',
+            onConfirm: () => {
+              pushUndo();
+              state.teams = state.teams.filter(t => t.id !== team.id);
+              if (state.activeTeamId === team.id) state.activeTeamId = state.teams[0] ? state.teams[0].id : null;
+              if (state.homeTeamId === team.id) state.homeTeamId = state.teams[0] ? state.teams[0].id : null;
+              if (editingTeamId === team.id) editingTeamId = null;
+              persistState(); recomputeHotspots(); renderUI(); draw();
+              showToast('Deleted ' + team.name, 'info');
+            },
+          });
+        });
+        if (isEditing) {
+          card.querySelector('[data-e="num"]').addEventListener('input', (e) => {
+            team.number = e.target.value.trim();
+            persistState(); draw();
+          });
+          card.querySelector('[data-e="name"]').addEventListener('input', (e) => {
+            const v = e.target.value.trim();
+            if (v) { team.name = v; persistState(); draw(); }
+          });
+          card.querySelector('[data-e="len"]').addEventListener('input', (e) => {
+            team.robotLength = clamp(parseFloat(e.target.value) || 0.85, 0.3, 1.6);
+            persistState(); recomputeHotspots(); draw();
+          });
+          card.querySelector('[data-e="wid"]').addEventListener('input', (e) => {
+            team.robotWidth = clamp(parseFloat(e.target.value) || 0.85, 0.3, 1.6);
+            persistState(); recomputeHotspots(); draw();
+          });
+          card.querySelector('[data-e="done"]').addEventListener('click', () => {
+            editingTeamId = null; renderUI();
+          });
+        }
+        list.appendChild(card);
+      }
+    }
+
+    const insp = document.getElementById('activeInspector');
+    if (!active) { insp.innerHTML = ''; }
+    else {
+      insp.innerHTML = `
+        <div class="section-hdr">
+          <span class="section-label">Paths — ${escapeHtml(active.name)}</span>
+          <span class="mono" style="font-size:10px;color:#64748b;">stagger</span>
+        </div>
+        ${active.paths.length ? '<div id="activePathList" class="team-list"></div>' : '<div class="empty-box">No paths yet. Draw directly on the field with <b>Freehand</b> or <b>Waypoint Path</b>, or upload a PathPlanner JSON file.</div>'}`;
+      const pList = insp.querySelector('#activePathList');
+      if (pList) {
+        for (const p of active.paths) {
+          const len = getSampled(p).totalLen;
+          const el = document.createElement('div');
+          el.className = 'path-card';
+          el.innerHTML = `
+            <div class="team-row">
+              <span class="team-dot" style="background:${escapeHtml(active.color)}"></span>
+              <input type="text" value="${escapeHtml(p.name)}" data-p="name" class="inline-input" style="font-weight:500;" />
+              <span class="mono" style="font-size:10px;color:#64748b;">${len.toFixed(1)}m</span>
+              <button data-p="vis" class="icon-btn" type="button" title="Toggle path">${p.visible ? ICONS.eye : ICONS.eyeOff}</button>
+              <button data-p="del" class="icon-btn danger" type="button" title="Delete path">${ICONS.close}</button>
+            </div>
+            <div class="grid-2">
+              <label><span class="field-lbl">Start Delay (s)</span><input type="number" step="0.1" min="0" max="15" value="${Number(p.startDelay || 0)}" data-p="delay" class="num-input mono" /></label>
+              <label><span class="field-lbl">Duration (s)</span><input type="number" step="0.1" min="0.2" max="15" value="${Number(p.duration || 3)}" data-p="dur" class="num-input mono" /></label>
+            </div>`;
+          el.querySelector('[data-p="name"]').addEventListener('change', (e) => { p.name = e.target.value.trim() || 'Path'; persistState(); });
+          el.querySelector('[data-p="vis"]').addEventListener('click', () => { p.visible = !p.visible; persistState(); recomputeHotspots(); renderUI(); draw(); });
+          el.querySelector('[data-p="del"]').addEventListener('click', () => {
+            pushUndo(); active.paths = active.paths.filter(x => x.id !== p.id);
+            persistState(); recomputeHotspots(); renderUI(); draw();
+          });
+          el.querySelector('[data-p="delay"]').addEventListener('input', (e) => { p.startDelay = Math.max(0, parseFloat(e.target.value) || 0); persistState(); recomputeHotspots(); draw(); });
+          el.querySelector('[data-p="dur"]').addEventListener('input', (e) => { p.duration = Math.max(0.2, parseFloat(e.target.value) || 0.2); persistState(); recomputeHotspots(); draw(); });
+          pList.appendChild(el);
+        }
+      }
+    }
+    renderLibraryUI();
+    updateTimelineUI();
+  }
+
+  function updateWaypointUI() {
+    const hint = document.getElementById('waypointHint');
+    if (tool === 'waypoint' && waypointDraft.length > 0) {
+      hint.classList.remove('hidden');
+      document.getElementById('waypointCount').textContent = waypointDraft.length + ' pt' + (waypointDraft.length !== 1 ? 's' : '');
+    } else {
+      hint.classList.add('hidden');
+    }
+  }
+
+  // --- PathPlanner / Auto / Custom JSON Parser ---
+  function parseUploadedPathJson(fileName, data) {
+    if (Array.isArray(data.waypoints) && data.waypoints.length >= 2 && data.waypoints[0].anchor && typeof data.waypoints[0].anchor.x === 'number') {
+      const waypoints = data.waypoints.map(wp => ({
+        anchor: { x: Number(wp.anchor.x), y: Number(wp.anchor.y) },
+        prevControl: wp.prevControl && typeof wp.prevControl.x === 'number' ? { x: Number(wp.prevControl.x), y: Number(wp.prevControl.y) } : null,
+        nextControl: wp.nextControl && typeof wp.nextControl.x === 'number' ? { x: Number(wp.nextControl.x), y: Number(wp.nextControl.y) } : null,
+      }));
+      const len = sampleWaypoints(waypoints, 16).totalLen;
+      return {
+        kind: 'path',
+        path: { id: uid('path'), name: fileName.replace(/\.(path|json)$/i, ''), visible: true, startDelay: 0, duration: clamp(+(len / 2.2).toFixed(1), 1.5, 8.0), source: 'pathplanner', waypoints },
+      };
+    }
+    if (data.command && typeof data.command === 'object') {
+      const pathNames = [];
+      const collect = (cmd) => {
+        if (!cmd || typeof cmd !== 'object') return;
+        if (cmd.type === 'path' && cmd.data && cmd.data.pathName) pathNames.push(cmd.data.pathName);
+        if (cmd.data && Array.isArray(cmd.data.commands)) cmd.data.commands.forEach(collect);
+      };
+      collect(data.command);
+      return { kind: 'auto', autoName: fileName, pathNames };
+    }
+    const rawArr = Array.isArray(data) ? data : (Array.isArray(data.points) ? data.points : null);
+    if (rawArr && rawArr.length >= 2 && typeof rawArr[0].x === 'number' && typeof rawArr[0].y === 'number') {
+      const waypoints = pointsToSmoothWaypoints(rawArr.map(p => ({ x: Number(p.x), y: Number(p.y) })));
+      const len = sampleWaypoints(waypoints, 16).totalLen;
+      return {
+        kind: 'path',
+        path: { id: uid('path'), name: fileName.replace(/\.json$/i, ''), visible: true, startDelay: 0, duration: clamp(+(len / 2.2).toFixed(1), 1.5, 8.0), source: 'custom', waypoints },
+      };
+    }
+    return { kind: 'error', reason: 'Unrecognized JSON schema. Expected a PathPlanner .path (waypoints with anchor/control points), .auto (command tree), or [{x,y}] array.' };
+  }
+
+  function handlePathFiles(files) {
+    // Also mirror uploaded .path/.auto files into the Path Library for easy browsing
+    if (files && files.length) {
+      Array.from(files).forEach(f => {
+        const lower = (f.name || '').toLowerCase();
+        if (!lower.endsWith('.path') && !lower.endsWith('.auto')) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const j = JSON.parse(r.result);
+            if (lower.endsWith('.path') && Array.isArray(j.waypoints) && j.waypoints.length >= 2) {
+              const name = f.name.replace(/\.path$/i, '');
+              const wps = j.waypoints.map(wp => ({
+                anchor: { x: Number(wp.anchor.x), y: Number(wp.anchor.y) },
+                prevControl: wp.prevControl && typeof wp.prevControl.x === 'number' ? { x: Number(wp.prevControl.x), y: Number(wp.prevControl.y) } : null,
+                nextControl: wp.nextControl && typeof wp.nextControl.x === 'number' ? { x: Number(wp.nextControl.x), y: Number(wp.nextControl.y) } : null,
+              }));
+              state.pathLibrary.paths[name] = { name, waypoints: wps, length: +sampleWaypoints(wps, 16).totalLen.toFixed(2) };
+            } else if (lower.endsWith('.auto') && j.command) {
+              const name = f.name.replace(/\.auto$/i, '');
+              const refs = [];
+              const col = (c) => { if (!c || typeof c !== 'object') return; if (c.type === 'path' && c.data && c.data.pathName) refs.push(String(c.data.pathName)); if (c.data && Array.isArray(c.data.commands)) c.data.commands.forEach(col); };
+              col(j.command);
+              state.pathLibrary.autos[name] = { name, command: j.command, pathNames: refs };
+            }
+            renderLibraryUI();
+          } catch (_) {}
+        };
+        r.readAsText(f);
+      });
+    }
+    if (!files || !files.length) return;
+    let targetTeam = getActiveTeam();
+    if (!targetTeam) { addTeam(); targetTeam = getActiveTeam(); }
+    const autoRefs = [], errors = [];
+    let added = 0, pending = files.length;
+    Array.from(files).forEach(file => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const json = JSON.parse(reader.result);
+          const res = parseUploadedPathJson(file.name, json);
+          if (res.kind === 'path') {
+            if (added === 0) pushUndo();
+            if (targetTeam.paths.length > 0) {
+              const lastEnd = Math.max(...targetTeam.paths.map(p => (p.startDelay || 0) + (p.duration || 0)));
+              res.path.startDelay = +(lastEnd + 0.2).toFixed(1);
+            }
+            targetTeam.paths.push(res.path);
+            added++;
+          } else if (res.kind === 'auto') autoRefs.push(res);
+          else errors.push(file.name + ': ' + res.reason);
+        } catch (err) { errors.push(file.name + ': Invalid JSON (' + err.message + ')'); }
+        if (--pending === 0) {
+          if (added) { persistState(); recomputeHotspots(); renderUI(); draw(); showToast(`Added ${added} path(s) to ${targetTeam.name}`, 'success'); }
+          if (autoRefs.length) {
+            const html = autoRefs.map(a => `<div class="path-card"><div style="color:#7dd3fc;font-weight:600;">${escapeHtml(a.autoName)}</div><div>Referenced paths (${a.pathNames.length}):</div><ol style="margin:4px 0 0 18px;padding:0;" class="mono">${a.pathNames.map(n => `<li>${escapeHtml(n)}</li>`).join('') || '<li>None</li>'}</ol></div>`).join('');
+            showModal('PathPlanner .auto Parsed', `<p>Upload the matching <code>.path</code> files referenced below to draw them on the field:</p>${html}`);
+          }
+          if (errors.length) showModal('Could Not Parse File(s)', errors.map(e => `<div class="path-card" style="color:#fda4af;">${escapeHtml(e)}</div>`).join(''));
+        }
+      };
+      reader.readAsText(file);
+    });
+  }
+
+
+  // --- PathPlanner Folder Upload & Path Library ---
+  function extractAutoCommands(cmd, out, startTime) {
+    // Recursively flatten command tree into timed path steps
+    if (!cmd || typeof cmd !== 'object') return startTime;
+    const t = cmd.type;
+    const d = cmd.data || {};
+    if (t === 'path' && d.pathName) {
+      out.push({ pathName: String(d.pathName), delay: startTime });
+      const libPath = state.pathLibrary.paths[String(d.pathName)];
+      const est = libPath ? clamp(+(libPath.length / 2.2).toFixed(1), 1.0, 8.0) : 2.5;
+      return startTime + est + 0.1;
+    }
+    if (t === 'wait') {
+      const waitSec = Number(d.waitTime);
+      return startTime + (Number.isFinite(waitSec) && waitSec > 0 ? waitSec : 0.5);
+    }
+    if (t === 'sequential' && Array.isArray(d.commands)) {
+      let cur = startTime;
+      for (const child of d.commands) cur = extractAutoCommands(child, out, cur);
+      return cur;
+    }
+    if ((t === 'parallel' || t === 'race' || t === 'deadline') && Array.isArray(d.commands)) {
+      let maxEnd = startTime;
+      for (const child of d.commands) {
+        const end = extractAutoCommands(child, out, startTime);
+        if (end > maxEnd) maxEnd = end;
+      }
+      return maxEnd;
+    }
+    if (Array.isArray(d.commands)) {
+      let cur = startTime;
+      for (const child of d.commands) cur = extractAutoCommands(child, out, cur);
+      return cur;
+    }
+    return startTime;
+  }
+
+  function handlePathPlannerFolder(files) {
+    if (!files || !files.length) return;
+    const fileArr = Array.from(files);
+    const pathsMap = {};
+    const autosMap = {};
+    let settingsDims = null;
+    let folderName = '';
+    const firstRel = fileArr[0].webkitRelativePath || '';
+    if (firstRel.includes('/')) folderName = firstRel.split('/')[0];
+
+    const relevant = fileArr.filter(f => {
+      const name = f.name || '';
+      if (name.startsWith('.')) return false;
+      const lower = name.toLowerCase();
+      return lower.endsWith('.path') || lower.endsWith('.auto') || lower === 'settings.json';
+    });
+
+    if (!relevant.length) {
+      showToast('No .path, .auto, or settings.json files found in folder', 'warn', 4000);
+      return;
+    }
+
+    let pending = relevant.length;
+    let pathCount = 0, autoCount = 0, skipped = 0;
+
+    relevant.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const json = JSON.parse(reader.result);
+          const lower = file.name.toLowerCase();
+          if (lower === 'settings.json') {
+            const rl = Number(json.robotLength);
+            const rw = Number(json.robotWidth);
+            if (rl > 0.2 && rl < 2.0 && rw > 0.2 && rw < 2.0) {
+              settingsDims = { len: +rl.toFixed(3), wid: +rw.toFixed(3) };
+            }
+          } else if (lower.endsWith('.path')) {
+            if (Array.isArray(json.waypoints) && json.waypoints.length >= 2 && json.waypoints[0].anchor) {
+              const baseName = file.name.replace(/\.path$/i, '');
+              const waypoints = json.waypoints.map(wp => ({
+                anchor: { x: Number(wp.anchor.x), y: Number(wp.anchor.y) },
+                prevControl: wp.prevControl && typeof wp.prevControl.x === 'number' ? { x: Number(wp.prevControl.x), y: Number(wp.prevControl.y) } : null,
+                nextControl: wp.nextControl && typeof wp.nextControl.x === 'number' ? { x: Number(wp.nextControl.x), y: Number(wp.nextControl.y) } : null,
+              }));
+              const length = sampleWaypoints(waypoints, 16).totalLen;
+              pathsMap[baseName] = { name: baseName, waypoints, length: +length.toFixed(2) };
+              pathCount++;
+            } else { skipped++; }
+          } else if (lower.endsWith('.auto')) {
+            if (json.command && typeof json.command === 'object') {
+              const baseName = file.name.replace(/\.auto$/i, '');
+              const pathNames = [];
+              const collectNames = (c) => {
+                if (!c || typeof c !== 'object') return;
+                if (c.type === 'path' && c.data && c.data.pathName) pathNames.push(String(c.data.pathName));
+                if (c.data && Array.isArray(c.data.commands)) c.data.commands.forEach(collectNames);
+              };
+              collectNames(json.command);
+              autosMap[baseName] = { name: baseName, command: json.command, pathNames };
+              autoCount++;
+            } else { skipped++; }
+          }
+        } catch (_) { skipped++; }
+
+        if (--pending === 0) {
+          state.pathLibrary = {
+            folderName: folderName || 'Uploaded Files',
+            source: 'folder',
+            paths: pathsMap,
+            autos: autosMap,
+          };
+          // Auto-apply settings.json robot dimensions to Home Team
+          let dimNote = '';
+          if (settingsDims) {
+            const home = getHomeTeam();
+            if (home) {
+              home.robotLength = settingsDims.len;
+              home.robotWidth = settingsDims.wid;
+              dimNote = ` • Robot ${settingsDims.len.toFixed(2)}×${settingsDims.wid.toFixed(2)}m`;
+            }
+          }
+          // Default to Autos tab if autos exist, else Paths
+          libTab = autoCount > 0 ? 'autos' : 'paths';
+          switchSidebarTab('library');
+          persistState();
+          recomputeHotspots();
+          renderUI();
+          draw();
+          const skipNote = skipped ? ` (${skipped} skipped)` : '';
+          showToast(`Loaded ${pathCount} path${pathCount !== 1 ? 's' : ''} & ${autoCount} auto${autoCount !== 1 ? 's' : ''}${dimNote}${skipNote}`, 'success', 4800);
+        }
+      };
+      reader.onerror = () => {
+        skipped++;
+        if (--pending === 0) {
+          renderUI();
+        }
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  function loadLibraryPath(pathName) {
+    const entry = state.pathLibrary.paths[pathName];
+    if (!entry) return;
+    let home = getHomeTeam();
+    if (!home) { addTeam(); home = getHomeTeam(); }
+    pushUndo();
+    if (state.libReplaceMode) {
+      home.paths = home.paths.filter(p => !p.fromLibrary);
+    }
+    const startDelay = (!state.libReplaceMode && home.paths.length > 0)
+      ? +(Math.max(...home.paths.map(p => (p.startDelay || 0) + (p.duration || 0))) + 0.15).toFixed(1)
+      : 0;
+    const estDur = clamp(+(entry.length / 2.2).toFixed(1), 1.0, 8.0);
+    home.paths.push({
+      id: uid('path'),
+      name: entry.name,
+      visible: true,
+      startDelay,
+      duration: estDur,
+      source: 'pathplanner',
+      fromLibrary: true,
+      waypoints: JSON.parse(JSON.stringify(entry.waypoints)),
+    });
+    state.activeTeamId = home.id;
+    state.activeLibKey = entry.name;
+    state.activeLibKind = 'path';
+    currentTime = 0;
+    pausePlayback();
+    persistState();
+    recomputeHotspots();
+    renderUI();
+    draw();
+    showToast(`Displayed "${entry.name}" on ${home.name}`, 'success');
+  }
+
+  function loadLibraryAuto(autoName) {
+    const entry = state.pathLibrary.autos[autoName];
+    if (!entry) return;
+    let home = getHomeTeam();
+    if (!home) { addTeam(); home = getHomeTeam(); }
+    const steps = [];
+    extractAutoCommands(entry.command, steps, 0);
+    if (!steps.length) {
+      showToast(`No path commands found in "${autoName}"`, 'warn');
+      return;
+    }
+    pushUndo();
+    if (state.libReplaceMode) {
+      home.paths = home.paths.filter(p => !p.fromLibrary);
+    }
+    const baseOffset = (!state.libReplaceMode && home.paths.length > 0)
+      ? Math.max(...home.paths.map(p => (p.startDelay || 0) + (p.duration || 0))) + 0.2
+      : 0;
+
+    let loaded = 0;
+    const missing = [];
+    for (const step of steps) {
+      const lp = state.pathLibrary.paths[step.pathName];
+      if (!lp) {
+        if (!missing.includes(step.pathName)) missing.push(step.pathName);
+        continue;
+      }
+      const estDur = clamp(+(lp.length / 2.2).toFixed(1), 1.0, 8.0);
+      home.paths.push({
+        id: uid('path'),
+        name: lp.name,
+        visible: true,
+        startDelay: +(baseOffset + step.delay).toFixed(2),
+        duration: estDur,
+        source: 'pathplanner-auto',
+        fromLibrary: true,
+        waypoints: JSON.parse(JSON.stringify(lp.waypoints)),
+      });
+      loaded++;
+    }
+    state.activeTeamId = home.id;
+    state.activeLibKey = entry.name;
+    state.activeLibKind = 'auto';
+    currentTime = 0;
+    pausePlayback();
+    persistState();
+    recomputeHotspots();
+    renderUI();
+    draw();
+    if (missing.length) {
+      showToast(`Loaded ${loaded} path(s) from "${autoName}" (missing: ${missing.join(', ')})`, 'warn', 5000);
+    } else {
+      showToast(`Loaded auto "${autoName}" (${loaded} path${loaded !== 1 ? 's' : ''}) on ${home.name}`, 'success');
+    }
+  }
+
+  function clearLibrarySelection() {
+    const home = getHomeTeam();
+    if (home) {
+      pushUndo();
+      home.paths = home.paths.filter(p => !p.fromLibrary);
+    }
+    state.activeLibKey = null;
+    state.activeLibKind = null;
+    persistState();
+    recomputeHotspots();
+    renderUI();
+    draw();
+    showToast('Cleared active library paths', 'info');
+  }
+
+  function renderLibraryUI() {
+    const pathNames = Object.keys(state.pathLibrary.paths || {}).sort();
+    const autoNames = Object.keys(state.pathLibrary.autos || {}).sort();
+    const total = pathNames.length + autoNames.length;
+
+    const badge = document.getElementById('libCountBadge');
+    if (badge) {
+      badge.textContent = String(total);
+      badge.classList.toggle('hidden', total === 0);
+    }
+    document.getElementById('cntAutos').textContent = String(autoNames.length);
+    document.getElementById('cntPaths').textContent = String(pathNames.length);
+    document.getElementById('chkLibReplace').checked = state.libReplaceMode !== false;
+
+    const info = document.getElementById('libSourceInfo');
+    if (total === 0) {
+      info.innerHTML = 'Upload your <b>pathplanner</b> folder (or host a <code>pathplanner-manifest.json</code> on GitHub Pages) to browse routines on your Home Team.';
+    } else if (state.pathLibrary.source === 'repo') {
+      const home = getHomeTeam();
+      info.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px;color:#6ee7b7;font-weight:600;">● Loaded from repo</span> (${pathNames.length} path${pathNames.length !== 1 ? 's' : ''}, ${autoNames.length} auto${autoNames.length !== 1 ? 's' : ''}) → <b>${escapeHtml(home ? home.name : 'Home Team')}</b>`;
+    } else {
+      const home = getHomeTeam();
+      info.innerHTML = `<strong>${escapeHtml(state.pathLibrary.folderName || 'Library')}</strong>: ${pathNames.length} path${pathNames.length !== 1 ? 's' : ''}, ${autoNames.length} auto${autoNames.length !== 1 ? 's' : ''} → target: <b>${escapeHtml(home ? home.name : 'Home Team')}</b>`;
+    }
+
+    const banner = document.getElementById('activeLibBanner');
+    if (state.activeLibKey) {
+      banner.classList.remove('hidden');
+      document.getElementById('activeLibLabel').textContent = `${state.activeLibKind === 'auto' ? 'Auto' : 'Path'}: ${state.activeLibKey}`;
+    } else {
+      banner.classList.add('hidden');
+    }
+
+    document.querySelectorAll('.lib-subtab').forEach(b => {
+      b.classList.toggle('active', b.dataset.libTab === libTab);
+    });
+
+    const listEl = document.getElementById('libList');
+    listEl.innerHTML = '';
+    const q = libQuery.trim().toLowerCase();
+    const items = libTab === 'autos'
+      ? autoNames.filter(n => !q || n.toLowerCase().includes(q))
+      : pathNames.filter(n => !q || n.toLowerCase().includes(q));
+
+    if (items.length === 0) {
+      listEl.innerHTML = `<div class="empty-box" style="text-align:center;">${total === 0 ? 'No files uploaded yet.' : 'No matching ' + libTab + '.'}</div>`;
+      return;
+    }
+
+    for (const name of items) {
+      const isSelected = state.activeLibKey === name && state.activeLibKind === (libTab === 'autos' ? 'auto' : 'path');
+      const el = document.createElement('div');
+      el.className = 'lib-item' + (isSelected ? ' active' : '');
+      if (libTab === 'autos') {
+        const a = state.pathLibrary.autos[name];
+        const refs = a.pathNames || [];
+        const missingCount = refs.filter(r => !state.pathLibrary.paths[r]).length;
+        el.innerHTML = `
+          <div class="lib-item-top">
+            <span class="lib-item-name">${escapeHtml(name)}</span>
+            <span class="lib-pill auto">AUTO</span>
+          </div>
+          <div class="lib-item-meta mono">${refs.length} path${refs.length !== 1 ? 's' : ''}${missingCount ? ` • ${missingCount} missing` : ''}${refs.length ? ' — ' + escapeHtml(refs.slice(0, 3).join(' → ')) : ''}</div>`;
+        el.addEventListener('click', () => loadLibraryAuto(name));
+      } else {
+        const p = state.pathLibrary.paths[name];
+        el.innerHTML = `
+          <div class="lib-item-top">
+            <span class="lib-item-name">${escapeHtml(name)}</span>
+            <span class="lib-pill path">PATH</span>
+          </div>
+          <div class="lib-item-meta mono">${p.length.toFixed(2)}m • ${p.waypoints.length} waypoints</div>`;
+        el.addEventListener('click', () => loadLibraryPath(name));
+      }
+      listEl.appendChild(el);
+    }
+  }
+
+  function switchSidebarTab(tab) {
+    document.querySelectorAll('.sidebar-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.getElementById('tabTeams').classList.toggle('hidden', tab !== 'teams');
+    document.getElementById('tabLibrary').classList.toggle('hidden', tab !== 'library');
+    document.getElementById('tabSettings').classList.toggle('hidden', tab !== 'settings');
+  }
+
+
+  // --- GitHub Pages Manifest Auto-Loader ---
+  function resolveManifestAssetUrl(basePath, subDir, entry) {
+    const clean = String(entry || '').trim();
+    if (!clean) return null;
+    if (clean.startsWith('./') || clean.startsWith('/')) return clean;
+    const base = String(basePath || 'pathplanner').replace(/\/+$/, '');
+    if (clean.includes('/')) return './' + base + '/' + clean.replace(/^\/+/, '');
+    return './' + base + '/' + subDir + '/' + clean;
+  }
+
+  function applyParsedSettingsDims(json) {
+    if (!json || typeof json !== 'object') return null;
+    const rl = Number(json.robotLength);
+    const rw = Number(json.robotWidth);
+    if (rl > 0.2 && rl < 2.0 && rw > 0.2 && rw < 2.0) {
+      return { len: +rl.toFixed(3), wid: +rw.toFixed(3) };
+    }
+    return null;
+  }
+
+  function parsePathJsonEntry(fileName, json) {
+    if (!json || !Array.isArray(json.waypoints) || json.waypoints.length < 2 || !json.waypoints[0].anchor) return null;
+    const baseName = String(fileName).split('/').pop().replace(/\.path$/i, '');
+    const waypoints = json.waypoints.map(wp => ({
+      anchor: { x: Number(wp.anchor.x), y: Number(wp.anchor.y) },
+      prevControl: wp.prevControl && typeof wp.prevControl.x === 'number' ? { x: Number(wp.prevControl.x), y: Number(wp.prevControl.y) } : null,
+      nextControl: wp.nextControl && typeof wp.nextControl.x === 'number' ? { x: Number(wp.nextControl.x), y: Number(wp.nextControl.y) } : null,
+    }));
+    const length = sampleWaypoints(waypoints, 16).totalLen;
+    return { name: baseName, waypoints, length: +length.toFixed(2) };
+  }
+
+  function parseAutoJsonEntry(fileName, json) {
+    if (!json || !json.command || typeof json.command !== 'object') return null;
+    const baseName = String(fileName).split('/').pop().replace(/\.auto$/i, '');
+    const pathNames = [];
+    const collectNames = (c) => {
+      if (!c || typeof c !== 'object') return;
+      if (c.type === 'path' && c.data && c.data.pathName) pathNames.push(String(c.data.pathName));
+      if (c.data && Array.isArray(c.data.commands)) c.data.commands.forEach(collectNames);
+    };
+    collectNames(json.command);
+    return { name: baseName, command: json.command, pathNames };
+  }
+
+  async function loadRepoManifest(manual) {
+    try {
+      const loc = window.location;
+      const isHttp = loc && (loc.protocol === 'http:' || loc.protocol === 'https:');
+      if (!isHttp || typeof fetch !== 'function') {
+        if (manual) showToast('Repo auto-load runs when hosted over http/https (e.g. GitHub Pages).', 'info', 4000);
+        return false;
+      }
+      const cacheBust = '?_t=' + Date.now();
+      const resp = await fetch('./pathplanner-manifest.json' + cacheBust, { cache: 'no-store' });
+      if (!resp || !resp.ok) {
+        if (manual) showToast('No pathplanner-manifest.json found on this host.', 'info', 3600);
+        return false;
+      }
+      const manifest = await resp.json();
+      if (!manifest || typeof manifest !== 'object') return false;
+
+      const basePath = (typeof manifest.basePath === 'string' && manifest.basePath.trim())
+        ? manifest.basePath.trim().replace(/\/+$/, '')
+        : 'pathplanner';
+
+      const pathsMap = {};
+      const autosMap = {};
+      let settingsDims = null;
+      let pathCount = 0;
+      let autoCount = 0;
+
+      // Optional settings.json
+      if (manifest.settings) {
+        const sUrl = manifest.settings.includes('/') || manifest.settings.startsWith('./')
+          ? (manifest.settings.startsWith('./') || manifest.settings.startsWith('/') ? manifest.settings : './' + basePath + '/' + manifest.settings)
+          : './' + basePath + '/' + manifest.settings;
+        try {
+          const sr = await fetch(sUrl + cacheBust, { cache: 'no-store' });
+          if (sr.ok) settingsDims = applyParsedSettingsDims(await sr.json());
+        } catch (_) {}
+      }
+
+      // Fetch all listed .path files
+      const pathEntries = Array.isArray(manifest.paths) ? manifest.paths : [];
+      await Promise.all(pathEntries.map(async (entry) => {
+        const url = resolveManifestAssetUrl(basePath, 'paths', entry);
+        if (!url) return;
+        try {
+          const r = await fetch(url + cacheBust, { cache: 'no-store' });
+          if (!r.ok) return;
+          const parsed = parsePathJsonEntry(entry, await r.json());
+          if (parsed) { pathsMap[parsed.name] = parsed; pathCount++; }
+        } catch (_) {}
+      }));
+
+      // Fetch all listed .auto files
+      const autoEntries = Array.isArray(manifest.autos) ? manifest.autos : [];
+      await Promise.all(autoEntries.map(async (entry) => {
+        const url = resolveManifestAssetUrl(basePath, 'autos', entry);
+        if (!url) return;
+        try {
+          const r = await fetch(url + cacheBust, { cache: 'no-store' });
+          if (!r.ok) return;
+          const parsed = parseAutoJsonEntry(entry, await r.json());
+          if (parsed) { autosMap[parsed.name] = parsed; autoCount++; }
+        } catch (_) {}
+      }));
+
+      if (pathCount === 0 && autoCount === 0 && !settingsDims) {
+        if (manual) showToast('Manifest found, but no valid .path/.auto files loaded.', 'warn', 4000);
+        return false;
+      }
+
+      state.pathLibrary = {
+        folderName: basePath,
+        source: 'repo',
+        paths: pathsMap,
+        autos: autosMap,
+      };
+      let dimNote = '';
+      if (settingsDims) {
+        const home = getHomeTeam();
+        if (home) {
+          home.robotLength = settingsDims.len;
+          home.robotWidth = settingsDims.wid;
+          dimNote = ` • Robot ${settingsDims.len.toFixed(2)}×${settingsDims.wid.toFixed(2)}m`;
+        }
+      }
+      libTab = autoCount > 0 ? 'autos' : 'paths';
+      persistState();
+      recomputeHotspots();
+      renderUI();
+      draw();
+      if (manual) {
+        showToast(`Reloaded from repo: ${pathCount} path${pathCount !== 1 ? 's' : ''}, ${autoCount} auto${autoCount !== 1 ? 's' : ''}${dimNote}`, 'success', 4500);
+      }
+      return true;
+    } catch (_) {
+      // Fail completely silently on startup; only notify when user clicked Reload Repo
+      if (manual) showToast('Could not fetch repo manifest right now.', 'info', 3600);
+      return false;
+    }
+  }
+
+  // --- Team & Tool Actions ---
+  function openAddTeamModal() {
+    const modal = document.getElementById('addTeamModal');
+    const numInput = document.getElementById('inputNewTeamNum');
+    const nameInput = document.getElementById('inputNewTeamName');
+    const colorInput = document.getElementById('inputNewTeamColor');
+    const errEl = document.getElementById('newTeamErr');
+    numInput.value = '';
+    nameInput.value = '';
+    colorInput.value = TEAM_PALETTE[state.teams.length % TEAM_PALETTE.length];
+    errEl.classList.add('hidden');
+    modal.classList.remove('hidden');
+    setTimeout(() => { try { numInput.focus(); } catch (_) {} }, 30);
+  }
+
+  function closeAddTeamModal() {
+    document.getElementById('addTeamModal').classList.add('hidden');
+  }
+
+  function submitAddTeam(e) {
+    if (e) e.preventDefault();
+    const numInput = document.getElementById('inputNewTeamNum');
+    const nameInput = document.getElementById('inputNewTeamName');
+    const colorInput = document.getElementById('inputNewTeamColor');
+    const errEl = document.getElementById('newTeamErr');
+    const num = numInput.value.trim();
+    if (!num || !/^\d+[a-zA-Z]?$/.test(num)) {
+      errEl.classList.remove('hidden');
+      try { numInput.focus(); } catch (_) {}
+      return;
+    }
+    errEl.classList.add('hidden');
+    const customName = nameInput.value.trim();
+    const name = customName || ('Team ' + num);
+    const color = colorInput.value || TEAM_PALETTE[state.teams.length % TEAM_PALETTE.length];
+    pushUndo();
+    const team = {
+      id: uid('team'),
+      number: num,
+      name,
+      color,
+      visible: true,
+      robotLength: null,
+      robotWidth: null,
+      paths: [],
+    };
+    state.teams.push(team);
+    state.activeTeamId = team.id;
+    breakChainOnce = false;
+    closeAddTeamModal();
+    persistState();
+    renderUI();
+    draw();
+    showToast('Added ' + name, 'success');
+  }
+
+  function addTeam() { openAddTeamModal(); }
+
+  function setTool(nextTool) {
+    if (tool === 'waypoint' && nextTool !== 'waypoint' && waypointDraft.length >= 2) finishWaypointDraft();
+    else if (nextTool !== 'waypoint') waypointDraft = [];
+    tool = nextTool;
+    document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
+    updateWaypointUI();
+    draw();
+  }
+
+  function finishWaypointDraft() {
+    if (waypointDraft.length < 2) { waypointDraft = []; updateWaypointUI(); draw(); return; }
+    let team = getActiveTeam();
+    if (!team) { addTeam(); team = getActiveTeam(); }
+    pushUndo();
+    const waypoints = pointsToSmoothWaypoints(waypointDraft);
+    const len = sampleWaypoints(waypoints, 16).totalLen;
+    const startDelay = team.paths.length ? +(Math.max(...team.paths.map(p => (p.startDelay || 0) + (p.duration || 0))) + 0.2).toFixed(1) : 0;
+    team.paths.push({ id: uid('path'), name: 'Waypoint Path ' + (team.paths.length + 1), visible: true, startDelay, duration: clamp(+(len / 2.2).toFixed(1), 1.0, 8.0), source: 'drawn', waypoints });
+    waypointDraft = [];
+    updateWaypointUI(); persistState(); recomputeHotspots(); renderUI(); draw();
+    showToast('Saved waypoint path to ' + team.name, 'success');
+  }
+
+  function finalizeFreehand() {
+    if (freehandPts.length < 2) { freehandPts = []; return; }
+    const simplified = rdpSimplify(freehandPts, 0.26);
+    if (simplified.length < 2) { freehandPts = []; return; }
+    let team = getActiveTeam();
+    if (!team) { addTeam(); team = getActiveTeam(); }
+    pushUndo();
+    const waypoints = pointsToSmoothWaypoints(simplified, 0.22);
+    const len = sampleWaypoints(waypoints, 16).totalLen;
+    const startDelay = team.paths.length ? +(Math.max(...team.paths.map(p => (p.startDelay || 0) + (p.duration || 0))) + 0.2).toFixed(1) : 0;
+    team.paths.push({ id: uid('path'), name: 'Sketch Path ' + (team.paths.length + 1), visible: true, startDelay, duration: clamp(+(len / 2.2).toFixed(1), 1.0, 8.0), source: 'freehand', waypoints });
+    freehandPts = [];
+    persistState(); recomputeHotspots(); renderUI(); draw();
+  }
+
+  // --- Pointer Events (locked field: no pan, no zoom) ---
+  function getCanvasPos(e) {
+    const r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    const pos = getCanvasPos(e);
+    const fp = screenToField(pos.x, pos.y);
+    const cfp = { x: clamp(fp.x, 0, state.fieldLength), y: clamp(fp.y, 0, state.fieldWidth) };
+    if (tool === 'freehand') {
+      isDrawingFreehand = true;
+      const activeTeam = getActiveTeam();
+      const chainPt = (state.chainFreehand && !breakChainOnce) ? getChainEndpoint(activeTeam) : null;
+      freehandPts = chainPt ? [{ x: chainPt.x, y: chainPt.y }, cfp] : [cfp];
+      breakChainOnce = false;
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      draw();
+    } else if (tool === 'waypoint') {
+      waypointDraft.push(cfp);
+      updateWaypointUI();
+      draw();
+    }
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    const pos = getCanvasPos(e);
+    const fp = screenToField(pos.x, pos.y);
+    hoverField = fp;
+    document.getElementById('readX').textContent = clamp(fp.x, 0, state.fieldLength).toFixed(2);
+    document.getElementById('readY').textContent = clamp(fp.y, 0, state.fieldWidth).toFixed(2);
+    if (isDrawingFreehand) {
+      const cfp = { x: clamp(fp.x, 0, state.fieldLength), y: clamp(fp.y, 0, state.fieldWidth) };
+      if (!freehandPts.length || dist(freehandPts[freehandPts.length - 1], cfp) > 0.1) {
+        freehandPts.push(cfp);
+        draw();
+      }
+    } else if (tool === 'waypoint' && waypointDraft.length > 0) {
+      draw();
+    }
+  });
+  canvas.addEventListener('pointerup', (e) => {
+    if (isDrawingFreehand) {
+      isDrawingFreehand = false;
+      try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      finalizeFreehand();
+    }
+  });
+  canvas.addEventListener('dblclick', () => {
+    if (tool === 'waypoint' && waypointDraft.length >= 2) finishWaypointDraft();
+  });
+
+  // --- Wire Controls ---
+  document.getElementById('btnDismissError').addEventListener('click', () => document.getElementById('errorBanner').classList.remove('visible'));
+  document.getElementById('btnToggleSidebar').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
+
+  document.querySelectorAll('.sidebar-tab').forEach(btn => {
+    btn.addEventListener('click', () => switchSidebarTab(btn.dataset.tab));
+  });
+
+  // Folder Upload & Library listeners
+  const triggerFolderUpload = () => { const i = document.getElementById('inputFolderUpload'); i.value = ''; i.click(); };
+  document.getElementById('btnUploadFolder').addEventListener('click', triggerFolderUpload);
+  document.getElementById('btnReloadRepo').addEventListener('click', () => loadRepoManifest(true));
+  document.getElementById('btnLibUploadFolder').addEventListener('click', triggerFolderUpload);
+  document.getElementById('inputFolderUpload').addEventListener('change', (e) => handlePathPlannerFolder(e.target.files));
+  document.getElementById('libSearch').addEventListener('input', (e) => { libQuery = e.target.value; renderLibraryUI(); });
+  document.querySelectorAll('.lib-subtab').forEach(b => b.addEventListener('click', () => { libTab = b.dataset.libTab; renderLibraryUI(); }));
+  document.getElementById('chkLibReplace').addEventListener('change', (e) => { state.libReplaceMode = e.target.checked; persistState(); });
+  document.getElementById('btnClearLibSelection').addEventListener('click', clearLibrarySelection);
+
+  document.getElementById('btnFlipField').addEventListener('click', () => {
+    state.fieldFlipped = !state.fieldFlipped;
+    persistState();
+    renderUI();
+    draw();
+    showToast(state.fieldFlipped ? 'Field flipped: Red alliance on left' : 'Field view: Blue alliance on left', 'info');
+  });
+  document.getElementById('btnMirrorActive').addEventListener('click', () => {
+    const active = getActiveTeam();
+    if (!active || !active.paths.length) { showToast('No paths on active layer to mirror', 'info'); return; }
+    pushUndo();
+    const FL = state.fieldLength, FW = state.fieldWidth;
+    for (const p of active.paths) {
+      if (!Array.isArray(p.waypoints)) continue;
+      p.waypoints = p.waypoints.map(wp => ({
+        anchor: { x: +(FL - wp.anchor.x).toFixed(3), y: +(FW - wp.anchor.y).toFixed(3) },
+        prevControl: wp.prevControl ? { x: +(FL - wp.prevControl.x).toFixed(3), y: +(FW - wp.prevControl.y).toFixed(3) } : null,
+        nextControl: wp.nextControl ? { x: +(FL - wp.nextControl.x).toFixed(3), y: +(FW - wp.nextControl.y).toFixed(3) } : null,
+      }));
+    }
+    persistState();
+    recomputeHotspots();
+    renderUI();
+    draw();
+    showToast(`Mirrored ${active.name} paths 180° to opposite alliance`, 'success');
+  });
+  document.getElementById('btnAddTeam').addEventListener('click', openAddTeamModal);
+  document.getElementById('btnCloseAddTeam').addEventListener('click', closeAddTeamModal);
+  document.getElementById('btnCancelAddTeam').addEventListener('click', closeAddTeamModal);
+  document.getElementById('formAddTeam').addEventListener('submit', submitAddTeam);
+  document.getElementById('addTeamModal').addEventListener('click', (e) => {
+    if (e.target.id === 'addTeamModal') closeAddTeamModal();
+  });
+  document.getElementById('btnUploadPath').addEventListener('click', () => { const i = document.getElementById('inputPathFile'); i.value = ''; i.click(); });
+  document.getElementById('inputPathFile').addEventListener('change', (e) => handlePathFiles(e.target.files));
+
+  document.getElementById('btnUploadField').addEventListener('click', () => { const i = document.getElementById('inputFieldImage'); i.value = ''; i.click(); });
+  document.getElementById('inputFieldImage').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => { fieldBgImage = img; document.getElementById('btnClearFieldImage').classList.remove('hidden'); draw(); showToast('Loaded field map: ' + file.name, 'success'); };
+      img.onerror = () => showToast('Failed to load image', 'error');
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+  document.getElementById('btnClearFieldImage').addEventListener('click', () => { fieldBgImage = null; document.getElementById('btnClearFieldImage').classList.add('hidden'); draw(); showToast('Removed custom field map', 'info'); });
+
+
+
+  document.querySelectorAll('.tool-btn').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
+  document.getElementById('chkChainFreehand').addEventListener('change', (e) => {
+    state.chainFreehand = e.target.checked; breakChainOnce = false; persistState(); draw();
+    showToast(state.chainFreehand ? 'Freehand chaining enabled' : 'Freehand chaining paused', 'info');
+  });
+  document.getElementById('btnNewSeparatePath').addEventListener('click', () => {
+    breakChainOnce = true; waypointDraft = []; updateWaypointUI(); draw();
+    showToast('Next stroke starts a fresh separate path', 'info');
+  });
+  document.getElementById('btnFinishWaypoint').addEventListener('click', finishWaypointDraft);
+  document.getElementById('btnCancelWaypoint').addEventListener('click', () => { waypointDraft = []; updateWaypointUI(); draw(); });
+  document.getElementById('btnUndo').addEventListener('click', undo);
+  document.getElementById('btnClearLayer').addEventListener('click', () => {
+    const active = getActiveTeam();
+    if (!active || !active.paths.length) { showToast('Active layer is already empty', 'info'); return; }
+    showModal('Clear Active Layer', `Remove all ${active.paths.length} path(s) from <b>${escapeHtml(active.name)}</b>?`, {
+      okText: 'Clear',
+      onConfirm: () => { pushUndo(); active.paths = []; breakChainOnce = false; persistState(); recomputeHotspots(); renderUI(); draw(); showToast('Cleared ' + active.name, 'info'); },
+    });
+  });
+
+  document.getElementById('btnPlayPause').addEventListener('click', togglePlayback);
+  document.getElementById('btnResetPlayback').addEventListener('click', () => { pausePlayback(); currentTime = 0; updateTimelineUI(); draw(); });
+  document.getElementById('timeScrubber').addEventListener('input', (e) => { pausePlayback(); currentTime = parseFloat(e.target.value) || 0; updateTimelineUI(); draw(); });
+  document.querySelectorAll('.speed-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      playbackSpeed = parseFloat(btn.dataset.speed) || 1;
+      document.querySelectorAll('.speed-btn').forEach(b => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  document.getElementById('inputRobotLength').addEventListener('input', (e) => { state.robotLength = clamp(parseFloat(e.target.value) || 0.85, 0.3, 1.6); persistState(); recomputeHotspots(); draw(); });
+  document.getElementById('inputRobotWidth').addEventListener('input', (e) => { state.robotWidth = clamp(parseFloat(e.target.value) || 0.85, 0.3, 1.6); persistState(); recomputeHotspots(); draw(); });
+  document.getElementById('inputCollisionMargin').addEventListener('input', (e) => { state.collisionMargin = parseFloat(e.target.value) || 0; document.getElementById('valMargin').textContent = state.collisionMargin.toFixed(2) + 'm'; persistState(); recomputeHotspots(); draw(); });
+  document.getElementById('chkGrid').addEventListener('change', (e) => { state.showGrid = e.target.checked; persistState(); draw(); });
+  document.getElementById('chkArrows').addEventListener('change', (e) => { state.showArrows = e.target.checked; persistState(); draw(); });
+  document.getElementById('chkLabels').addEventListener('change', (e) => { state.showLabels = e.target.checked; persistState(); draw(); });
+  document.getElementById('chkWaypoints').addEventListener('change', (e) => { state.showWaypoints = e.target.checked; persistState(); draw(); });
+  document.getElementById('chkHotspots').addEventListener('change', (e) => { state.showHotspots = e.target.checked; persistState(); draw(); });
+  document.getElementById('inputFieldOpacity').addEventListener('input', (e) => { state.fieldImageOpacity = parseFloat(e.target.value) || 0.75; document.getElementById('valFieldOpacity').textContent = Math.round(state.fieldImageOpacity * 100) + '%'; persistState(); draw(); });
+  document.getElementById('inputFieldLength').addEventListener('input', (e) => { state.fieldLength = clamp(parseFloat(e.target.value) || 16.54, 8, 25); computeBaseTransform(); persistState(); draw(); });
+  document.getElementById('inputFieldWidth').addEventListener('input', (e) => { state.fieldWidth = clamp(parseFloat(e.target.value) || 8.07, 4, 15); computeBaseTransform(); persistState(); draw(); });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.code === 'Space') { e.preventDefault(); togglePlayback(); }
+    else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+    else if (e.key === 'Enter' && tool === 'waypoint' && waypointDraft.length >= 2) { e.preventDefault(); finishWaypointDraft(); }
+    else if (e.key === 'Escape') { closeAddTeamModal(); if (tool === 'waypoint') { waypointDraft = []; updateWaypointUI(); draw(); } }
+  });
+
+  try {
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => resizeCanvas());
+      ro.observe(document.getElementById('canvasWrap'));
+    }
+  } catch (_) {}
+  window.addEventListener('resize', resizeCanvas);
+
+  // --- Immediate Startup ---
+  function initApp() {
+    try {
+      if (!loadPersistedState()) initDefaultTeam1502();
+      else { recomputeHotspots(); renderUI(); }
+    } catch (err) {
+      showErrorBanner('Recovered startup error: ' + err.message);
+      initDefaultTeam1502();
+    }
+    resizeCanvas();
+    setTool('freehand');
+    draw();
+    // Silent auto-load from ./pathplanner-manifest.json when hosted over http(s)
+    loadRepoManifest(false);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp, { once: true });
+  else initApp();
+})();
+</script>
+
+
+</body>
+</html>
